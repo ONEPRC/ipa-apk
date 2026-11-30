@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/11/30 22:21:55
+// 应用数据文件 —— 由本地管理页写入 2026/11/30 22:41:19
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-11-25T22:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796048515756,
+    "rev": 1796049679807,
     "categories": [
       "游戏",
       "应用",
@@ -27,7 +27,7 @@ window.APP_DATA = {
     ],
     "passwordHash": "78c0781a0697b8212d21711580c2c60616f80ab66ec717ecdbb8200be03407f8",
     "pwdLen": 4,
-    "version": "V1.6"
+    "version": "V1.7"
   },
   "apps": [
     {
