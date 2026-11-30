@@ -1207,7 +1207,8 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       var l = lockLeft();
       if(l <= 0){ clearInterval(lockTimer); err.textContent = ''; wrap.classList.remove('locked'); return; }
       var m = Math.floor(l / 60), ss = l % 60;
-      err.textContent = '密码错误次数过多，请 ' + (m ? m + ' 分 ' + (ss ? ss + ' 秒' : '') : ss + ' 秒') + '后重试';
+      var txt = (m && ss) ? (m + ' 分 ' + ss + ' 秒') : (m ? (m + ' 分钟') : (ss + ' 秒'));
+      err.textContent = '密码错误次数过多，请 ' + txt + ' 后重试';
     }
     tick();
     lockTimer = setInterval(tick, 1000);
