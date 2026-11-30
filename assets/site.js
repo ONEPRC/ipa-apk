@@ -1203,12 +1203,14 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   var lockTimer = null;
   function startCountdown(){
     clearInterval(lockTimer);
-    lockTimer = setInterval(function(){
+    function tick(){
       var l = lockLeft();
       if(l <= 0){ clearInterval(lockTimer); err.textContent = ''; wrap.classList.remove('locked'); return; }
       var m = Math.floor(l / 60), ss = l % 60;
       err.textContent = '密码错误次数过多，请 ' + (m ? m + ' 分 ' + (ss ? ss + ' 秒' : '') : ss + ' 秒') + '后重试';
-    }, 1000);
+    }
+    tick();
+    lockTimer = setInterval(tick, 1000);
   }
   if(lockLeft() > 0){ wrap.classList.add('locked'); startCountdown(); }
 
