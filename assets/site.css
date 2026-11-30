@@ -1373,3 +1373,9 @@ img{touch-action:auto !important}
 .spnl .sbody::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}
 .spnl{scrollbar-width:none}
 .spnl::-webkit-scrollbar{display:none}
+/* 底栏避让 iPhone 底部安全区（小白条）；只在手机宽度生效，桌面端保持 22px 不变 */
+@media (max-width: 520px){
+  @supports (padding: env(safe-area-inset-bottom)) {
+    .tabbar{ bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important }
+  }
+}
