@@ -1194,7 +1194,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       '<div class="g2-dots" id="g2dots"></div>' +
       '<div class="g2-err" id="g2err"></div>' +
       '<div class="g2-pad" id="g2pad"></div>' +
-      '<div class="g2-foot"><button type="button" id="g2help">获取密码</button></div>' +
+      '<div class="g2-foot"><button type="button" id="g2help">获取密码</button><button type="button" id="g2clear">取消</button></div>' +
     '</div>';
   document.body.appendChild(wrap);
 
@@ -1269,7 +1269,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     }
   }
 
-  var keys = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['del','']];
+  var keys = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['','']];
   var pad = wrap.querySelector('#g2pad');
   keys.forEach(function(k){
     var b = document.createElement('button');
@@ -1288,6 +1288,13 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     };
     pad.appendChild(b);
   });
+
+  wrap.querySelector('#g2clear').onclick = function(){
+    if(wrap.classList.contains('locked')) return;
+    val = '';
+    err.textContent = '';
+    paint();
+  };
 
   wrap.querySelector('#g2help').onclick = function(){
     var st = (window.APP_DATA && window.APP_DATA.site) || {};
