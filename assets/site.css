@@ -1494,6 +1494,9 @@ html[data-theme="dark"] .pageghost{ box-shadow:-1px 0 0 rgba(255,255,255,.14) }
 /* 页面本身只让系统接管竖滑，横滑手势才能稳定拿到 touchmove（否则 iOS 抢走手势会卡住） */
 .app{ touch-action:pan-y }
 
+/* 边缘右滑期间：底栏提到滑动页之上，全程完整可见、不被滑过来的详情页切开 */
+html.edge-swiping .tabbar{ z-index:96 !important }
+
 /* ================= 顶部/底部边界不再冒异色块 =================
    1) html / body 底色跟着主题走，和 .app 完全同色，滚到两端露出的就是同一个颜色
    2) 不再写死浅灰 #f2f2f4 —— 深色模式下它就是顶上那块白
