@@ -1,13 +1,31 @@
 (function(){
-  /* 主题：默认跟随系统（prefers-color-scheme），手动切过就以手动为准 */
+  /* 与 App 壳通信（网页版没有这个对象，自动跳过） */
+  window.__appPost = function(name, val){
+    try {
+      var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[name];
+      if (h) h.postMessage(val == null ? '1' : String(val));
+    } catch(e){}
+  };
+  window.__appReady = function(){
+    if (window.__appReadySent) return;
+    window.__appReadySent = true;
+    var reveal = function(){
+      try { document.documentElement.classList.remove('booting'); } catch(e){}
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(reveal); else setTimeout(reveal, 16);
+    window.__appPost('ready', '1');
+  };
+
+  /* 主题：始终跟随系统；手动切换只在本次会话内有效，重开就回到跟随系统 */
   var THEME_KEY = 'appindex.theme';
   (function themeInit(){
     var sysDark = function(){ try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch(e){ return false; } };
     var saved = null;
-    try { saved = localStorage.getItem(THEME_KEY); } catch(e){}
+    try { saved = sessionStorage.getItem(THEME_KEY); } catch(e){}
     var apply = function(){
       var dark = (saved === 'dark') || (saved !== 'light' && sysDark());
       document.documentElement.dataset.theme = dark ? 'dark' : '';
+      window.__appPost('theme', dark ? 'dark' : 'light');
     };
     apply();
     try {
@@ -15,19 +33,6 @@
       var onChange = function(){ if(saved !== 'dark' && saved !== 'light') apply(); };
       if(mq.addEventListener) mq.addEventListener('change', onChange);
       else if(mq.addListener) mq.addListener(onChange);
-    } catch(e){}
-    /* App 壳里：把当前主题同步给原生，启动图下次就按这个走 */
-    try {
-      var MH = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.theme;
-      if (MH) {
-        var push = function(){
-          try { MH.postMessage(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); } catch(e){}
-        };
-        push();
-        if (window.MutationObserver) {
-          new MutationObserver(push).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        }
-      }
     } catch(e){}
   })();
   var LOGO = 'data:image/png;base64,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';
@@ -933,7 +938,8 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       if(a2 === 'theme'){
         var dark = document.documentElement.dataset.theme === 'dark';
         document.documentElement.dataset.theme = dark ? '' : 'dark';
-        try{ localStorage.setItem('appindex.theme', dark ? 'light' : 'dark'); }catch(err){}
+        try{ sessionStorage.setItem('appindex.theme', dark ? 'light' : 'dark'); }catch(err){}
+        window.__appPost && window.__appPost('theme', dark ? 'light' : 'dark');
         var sw = act.querySelector('.sw'); if(sw) sw.classList.toggle('on', !dark);
         return;
       }
@@ -1171,10 +1177,10 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 (function gateBoot(){
   var SITE = (window.APP_DATA && window.APP_DATA.site) || {};
   var hashes = SITE.passwordHash;
-  if(!hashes) return;
+  if(!hashes){ if(window.__appReady) window.__appReady(); return; }
   var KEY = 'appindex.unlocked';
-  try{ if(sessionStorage.getItem(KEY) === hashes) return; }catch(e){}
-  if(document.getElementById('gate2')) return;   // 只建一次
+  try{ if(sessionStorage.getItem(KEY) === hashes){ if(window.__appReady) window.__appReady(); return; } }catch(e){}
+  if(document.getElementById('gate2')){ if(window.__appReady) window.__appReady(); return; }   // 只建一次
 
   var LEN = Number(SITE.pwdLen) > 0 ? Math.min(12, Number(SITE.pwdLen)) : 4;
   var val = '';
@@ -1203,6 +1209,17 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     for(var j = 0; j < ks.length; j++) ks[j].className = j < val.length ? 'on' : '';
   }
   paint();
+
+  /* 密码界面真正画上去之后，再告诉 App 撤启动图：交接处不会出现空白页 */
+  (function(){
+    var done = function(){ if(window.__appReady) window.__appReady(); };
+    if(window.requestAnimationFrame){
+      requestAnimationFrame(function(){ requestAnimationFrame(done); });
+    } else {
+      setTimeout(done, 60);
+    }
+    setTimeout(done, 500);   // 兜底，防止个别机型首帧回调被拖住
+  })();
 
   function sha(str){
     // 复用页面里的实现
@@ -1805,7 +1822,8 @@ document.addEventListener('dragstart', function(e){
   function apply(){
     var dark = document.documentElement.dataset.theme === 'dark';
     document.documentElement.dataset.theme = dark ? '' : 'dark';
-    try{ localStorage.setItem('appindex.theme', dark ? 'light' : 'dark'); }catch(e){}
+    try{ sessionStorage.setItem('appindex.theme', dark ? 'light' : 'dark'); }catch(e){}
+    window.__appPost && window.__appPost('theme', dark ? 'light' : 'dark');
     var sw = document.querySelector('.spnl [data-sact="theme"] .sw');
     if(sw) sw.classList.toggle('on', !dark);
     try{ if(window.__RENDER) window.__RENDER(); }catch(e){}
@@ -1823,3 +1841,6 @@ document.addEventListener('dragstart', function(e){
     apply();
   }, true);
 })();
+
+/* 兜底：无论哪条路径，1.2 秒内一定露出界面，避免极端情况卡在首帧渐变上 */
+setTimeout(function(){ if(window.__appReady) window.__appReady(); }, 1200);
