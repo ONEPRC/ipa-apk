@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/1 20:45:52
+// 应用数据文件 —— 由本地管理页写入 2026/12/1 20:48:08
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -14,11 +14,11 @@ window.APP_DATA = {
     "pageSize": 10,
     "notice": {
       "show": false,
-      "text": "测试1",
-      "updated": "2026-11-30T22:52"
+      "text": "",
+      "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796129152844,
+    "rev": 1796129288058,
     "categories": [
       "游戏",
       "应用",
@@ -106,7 +106,7 @@ window.APP_DATA = {
     {
       "id": "amwt8wq1r",
       "name": "艾尔登法环",
-      "version": "1.17.2",
+      "version": "1.17.3",
       "category": "游戏",
       "platform": "Windows",
       "size": "64G",
@@ -122,8 +122,8 @@ window.APP_DATA = {
       ],
       "date": "2026-11-23",
       "addedAt": "2026-11-23T20:32",
-      "updatedAt": "2026-11-24T22:51",
-      "color": "rgb(9,33,34)"
+      "color": "rgb(10,33,33)",
+      "updatedAt": "2026-12-01T20:48"
     },
     {
       "id": "amwt6wf4e",
