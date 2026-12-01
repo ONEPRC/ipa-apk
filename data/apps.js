@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/1 21:14:15
+// 应用数据文件 —— 由本地管理页写入 2026/12/1 22:34:57
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796130855260,
+    "rev": 1796135697596,
     "categories": [
       "游戏",
       "应用",
@@ -124,7 +124,7 @@ window.APP_DATA = {
     {
       "id": "amwt8wq1r",
       "name": "艾尔登法环",
-      "version": "1.17.3",
+      "version": "1.17.2",
       "category": "游戏",
       "platform": "Windows",
       "size": "64G",
@@ -134,14 +134,13 @@ window.APP_DATA = {
       "pwd": "",
       "description": "解压即撸| 单机+联机\n豪华中文全DLC+黄金树幽影 +褪色者组合包DLC",
       "note": "豪华版",
-      "whatsNew": "修复bug",
       "shots": [
         "assets/shot-20261124145128.jpg"
       ],
       "date": "2026-11-23",
       "addedAt": "2026-11-23T20:32",
       "color": "rgb(10,33,33)",
-      "updatedAt": "2026-12-01T20:48"
+      "updatedAt": "2026-12-01T22:34"
     },
     {
       "id": "amwt6wf4e",
