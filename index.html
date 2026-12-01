@@ -1,11 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+/* 首帧铺和启动图同一套渐变：还没画出密码门之前，屏幕也绝不会是白的或露出页头横线 */
+html.booting, html.booting body{background:linear-gradient(180deg,#ffffff 0%,#f3f5f8 46%,#e7eaf0 100%)}
+html.booting body > *{visibility:hidden}
+@media (prefers-color-scheme: dark){
+  html.booting, html.booting body{background:linear-gradient(180deg,#05070b 0%,#0b0f15 46%,#13181f 100%)}
+}
+</style>
 <meta name="theme-color" content="#ffffff">
 <title>IPA&APK</title>
-<link rel="stylesheet" href="assets/site.css?v=e855d3f4">
+<link rel="stylesheet" href="assets/site.css?v=b1f3f8bd">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -71,5 +79,5 @@
 <script src="../data/apps.js?v=cf132281"></script>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="data/apps.js"></script>
-<script src="assets/site.js?v=bc9db5e9"></script>
+<script src="assets/site.js?v=034af43e"></script>
 </body>
