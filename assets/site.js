@@ -1129,6 +1129,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       state.screen = 'home'; state.detail = null;      // 底下立刻是上一页
       render();
       restoreScroll(state.homeScroll);                 // 底下这一页也停在上次离开的位置
+      document.documentElement.classList.add('edge-swiping');   // 底栏浮到滑动页之上
       ww = window.innerWidth || document.documentElement.clientWidth || 320;
       return true;
     }
@@ -1153,6 +1154,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       g.style.transform = commit ? 'translate3d(100%,0,0)' : 'translate3d(0,0,0)';
       setTimeout(function(){
         g.remove();
+        document.documentElement.classList.remove('edge-swiping');
         if(b){ b.style.transition = ''; b.style.transform = ''; }
         if(!commit){                                   // 取消：把详情页还原回来
           state.screen = prevScreen; state.detail = prevDetail;
@@ -1165,6 +1167,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     function abort(){                                  // 手势被系统/切后台打断时兜底清场
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
       drag = false; live = false;
+      document.documentElement.classList.remove('edge-swiping');
       if(ghost){ ghost.remove(); ghost = null; }
       if(base){ base.style.transition = ''; base.style.transform = ''; base = null; }
     }
