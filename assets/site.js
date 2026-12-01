@@ -25,6 +25,10 @@
     var apply = function(){
       var dark = (saved === 'dark') || (saved !== 'light' && sysDark());
       document.documentElement.dataset.theme = dark ? 'dark' : '';
+      try{
+        var m = document.querySelector('meta[name="theme-color"]');
+        if(m) m.setAttribute('content', dark ? '#000000' : '#ffffff');
+      }catch(e){}
       window.__appPost('theme', dark ? 'dark' : 'light');
     };
     apply();
@@ -50,7 +54,13 @@
   }
   var ALL = (DATA.apps || []).filter(function(a){ return a && a.name && isLive(a); });
   var COLOR = { '游戏':'#2b6e37', '应用':'#2f5fbf', '软件':'#15489c', '插件':'#5b3aa8', '其他':'#3a3a3c', '未分类':'#3a3a3c' };
-  var state = { tab:'today', screen:'home', listTitle:'', detail:null, q:'', sort:'default' };
+  var state = { tab:'today', screen:'home', listTitle:'', detail:null, q:'', sort:'default', homeScroll:0 };
+
+  /* 回到列表时把滚动位置还回去（iOS 里 pop 回上一页必须停在原位，不能回顶） */
+  function restoreScroll(y){
+    window.scrollTo(0, y || 0);
+    requestAnimationFrame(function(){ window.scrollTo(0, y || 0); });   // 布局刚重建时再校一次
+  }
 
   function catOf(a){ return a.category || '未分类'; }
 
@@ -1030,7 +1040,10 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     if(s){ state.sort = s.getAttribute('data-sort'); render(); return; }
 
     var b = e.target.closest('[data-act="back"]');
-    if(b){ state.screen = 'home'; state.detail = null; render(); window.scrollTo(0,0); return; }
+    if(b){
+      state.screen = 'home'; state.detail = null;
+      render(); restoreScroll(state.homeScroll); return;
+    }
 
     var all = e.target.closest('[data-act="all"]');
     if(all){
@@ -1075,6 +1088,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       var id = card.getAttribute('data-open');
       var app = ALL.filter(function(x){ return x.id === id; })[0];
       if(app){
+        if(state.screen === 'home') state.homeScroll = window.pageYOffset || 0;   // 进详情前记下列表滚到哪了
         state._prevScreen = state.screen; state.detail = app; state.screen = 'detail';
         if(!state.listTitle) state.listTitle = state.tab === 'games' ? '游戏' : (state.tab === 'apps' ? '应用' : 'Today');
         render(); window.scrollTo(0,0);
@@ -1090,7 +1104,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     var EDGE = 26;
     var drag = false, live = false, st = null, ghost = null, base = null;
     var dx = 0, ww = 1, lastX = 0, lastT = 0, vx = 0;
-    var prevScreen = 'detail', prevDetail = null;
+    var prevScreen = 'detail', prevDetail = null, prevScroll = 0;
 
     function blocked(){
       if(state.screen === 'home') return true;
@@ -1114,6 +1128,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 
       state.screen = 'home'; state.detail = null;      // 底下立刻是上一页
       render();
+      restoreScroll(state.homeScroll);                 // 底下这一页也停在上次离开的位置
       ww = window.innerWidth || document.documentElement.clientWidth || 320;
       return true;
     }
@@ -1142,6 +1157,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
         if(!commit){                                   // 取消：把详情页还原回来
           state.screen = prevScreen; state.detail = prevDetail;
           render();
+          restoreScroll(prevScroll);
         }
       }, commit ? 360 : 320);
     }
@@ -1161,6 +1177,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       if(!t || t.clientX > EDGE) return;
       drag = true; live = false;
       prevScreen = state.screen; prevDetail = state.detail;
+      prevScroll = window.pageYOffset || 0;
       st = { x: t.clientX, y: t.clientY };
       dx = 0; vx = 0; lastX = t.clientX; lastT = Date.now();
     }, { passive: true });
