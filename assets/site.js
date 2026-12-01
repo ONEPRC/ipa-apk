@@ -1098,6 +1098,8 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       return !!document.querySelector('.spnl.on, .mebox.on, .sbg.on, #gate2');
     }
 
+    var raf = 0;
+
     function begin(){
       base = document.querySelector('.app');
       if(!base) return false;
@@ -1108,44 +1110,53 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       ghost.className = 'app pageghost';
       ghost.style.top = (-sy) + 'px';
       document.body.appendChild(ghost);
+      void ghost.offsetWidth;                          // 先建好合成层，第一帧就跟手
 
       state.screen = 'home'; state.detail = null;      // 底下立刻是上一页
       render();
-      base.style.transition = 'none';
-      base.style.transform = 'translateX(0)';
       ww = window.innerWidth || document.documentElement.clientWidth || 320;
       return true;
     }
 
     function follow(x){
-      dx = Math.max(0, x);
-      ghost.style.transform = 'translateX(' + dx + 'px)';   // 只有上层跟手，底层页面不动
+      dx = Math.max(0, Math.min(ww, x));
+      if(raf) return;                                  // 每个动画帧只写一次 transform
+      raf = requestAnimationFrame(function(){
+        raf = 0;
+        if(ghost) ghost.style.transform = 'translate3d(' + dx + 'px,0,0)';  // 只有上层跟手，底层不动
+      });
     }
 
     function finish(commit){
-      var g = ghost, b = base, w = ww;
+      if(raf){ cancelAnimationFrame(raf); raf = 0; }
+      var g = ghost, b = base;
       ghost = null; base = null; live = false; drag = false;
       if(!g) return;
       g.style.transition = commit
-        ? 'transform .32s cubic-bezier(.32,.72,0,1)'
-        : 'transform .26s cubic-bezier(.22,1,.36,1)';
-      if(commit){
-        g.style.transform = 'translateX(100%)';
-      } else {
-        g.style.transform = 'translateX(0)';
-      }
+        ? 'transform .34s cubic-bezier(.32,.72,0,1)'
+        : 'transform .3s cubic-bezier(.22,.61,.36,1)';
+      g.style.transform = commit ? 'translate3d(100%,0,0)' : 'translate3d(0,0,0)';
       setTimeout(function(){
         g.remove();
-        b.style.transition = ''; b.style.transform = '';
+        if(b){ b.style.transition = ''; b.style.transform = ''; }
         if(!commit){                                   // 取消：把详情页还原回来
           state.screen = prevScreen; state.detail = prevDetail;
           render();
         }
-      }, commit ? 340 : 280);
+      }, commit ? 360 : 320);
     }
 
+    function abort(){                                  // 手势被系统/切后台打断时兜底清场
+      if(raf){ cancelAnimationFrame(raf); raf = 0; }
+      drag = false; live = false;
+      if(ghost){ ghost.remove(); ghost = null; }
+      if(base){ base.style.transition = ''; base.style.transform = ''; base = null; }
+    }
+    window.addEventListener('blur', abort);
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) abort(); });
+
     document.addEventListener('touchstart', function(e){
-      if(drag || blocked()) return;
+      if(drag || ghost || blocked()) return;
       var t = e.touches[0];
       if(!t || t.clientX > EDGE) return;
       drag = true; live = false;
