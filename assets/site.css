@@ -1382,3 +1382,38 @@ img{touch-action:auto !important}
   html, body{ -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
   input, textarea, [contenteditable]{ -webkit-user-select: text; user-select: text }
 }
+
+/* ================= 密码门：纯色渐变底 + 锁屏时隐藏底层页面 =================
+   1) 锁屏期间底层页面不绘制，启动那一刻不会再露出页头分割线 / 白屏
+   2) 去掉了全屏 backdrop-filter 实时模糊（那是卡顿的主因）
+   3) 底色与启动图同一套渐变，启动图淡出时是同一个画面，看起来就是无缝衔接 */
+html.locked, html.locked body{ background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 46%, #e7eaf0 100%) !important }
+html.locked[data-theme="dark"], html.locked[data-theme="dark"] body{ background: linear-gradient(180deg, #05070b 0%, #0b0f15 46%, #13181f 100%) !important }
+html.locked body > *:not(#gate2){ visibility: hidden !important }
+html.locked *{ transition: none !important; animation-duration: 0s !important }
+
+.gate2{
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 46%, #e7eaf0 100%) !important;
+}
+html[data-theme="dark"] .gate2{
+  background: linear-gradient(180deg, #05070b 0%, #0b0f15 46%, #13181f 100%) !important;
+}
+.gate2 .g2-title{ color:#12151a }
+.gate2 .g2-dots i{ border-color: rgba(18,21,26,.55) }
+.gate2 .g2-dots i.on{ background:#12151a; border-color:#12151a }
+.gate2 .g2-err{ color:#c0342e }
+.gate2 .k{ background: rgba(18,21,26,.06) !important; border-color: rgba(18,21,26,.08) !important; color:#12151a !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+.gate2 .k:active{ background: rgba(18,21,26,.14) !important }
+.gate2 .k.del svg{ color:#12151a }
+.gate2 .g2-foot button{ color:#33373f }
+html[data-theme="dark"] .gate2 .g2-title{ color:#f2f3f5 }
+html[data-theme="dark"] .gate2 .g2-dots i{ border-color: rgba(255,255,255,.85) }
+html[data-theme="dark"] .gate2 .g2-dots i.on{ background:#fff; border-color:#fff }
+html[data-theme="dark"] .gate2 .g2-err{ color:#ff9a9a }
+html[data-theme="dark"] .gate2 .k{ background: rgba(255,255,255,.13) !important; border-color: rgba(255,255,255,.10) !important; color:#fff !important }
+html[data-theme="dark"] .gate2 .k:active{ background: rgba(255,255,255,.24) !important }
+html[data-theme="dark"] .gate2 .k.del svg{ color:#fff }
+html[data-theme="dark"] .gate2 .g2-foot button{ color:#e8e9ec }
