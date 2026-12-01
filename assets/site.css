@@ -1387,10 +1387,10 @@ img{touch-action:auto !important}
    1) 锁屏期间底层页面不绘制，启动那一刻不会再露出页头分割线 / 白屏
    2) 去掉了全屏 backdrop-filter 实时模糊（那是卡顿的主因）
    3) 底色与启动图同一套渐变，启动图淡出时是同一个画面，看起来就是无缝衔接 */
-html.locked, html.locked body{ background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 46%, #e7eaf0 100%) !important }
-html.locked[data-theme="dark"], html.locked[data-theme="dark"] body{ background: linear-gradient(180deg, #05070b 0%, #0b0f15 46%, #13181f 100%) !important }
-html.locked body > *:not(#gate2){ visibility: hidden !important }
-html.locked *{ transition: none !important; animation-duration: 0s !important }
+html.gate-lock, html.gate-lock body{ background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 46%, #e7eaf0 100%) !important }
+html.gate-lock[data-theme="dark"], html.gate-lock[data-theme="dark"] body{ background: linear-gradient(180deg, #05070b 0%, #0b0f15 46%, #13181f 100%) !important }
+html.gate-lock body > *:not(#gate2){ visibility: hidden !important }
+html.gate-lock *{ transition: none !important; animation-duration: 0s !important }
 
 .gate2{
   backdrop-filter: none !important;
