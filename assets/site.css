@@ -1417,3 +1417,8 @@ html[data-theme="dark"] .gate2 .k{ background: rgba(255,255,255,.13) !important;
 html[data-theme="dark"] .gate2 .k:active{ background: rgba(255,255,255,.24) !important }
 html[data-theme="dark"] .gate2 .k.del svg{ color:#fff }
 html[data-theme="dark"] .gate2 .g2-foot button{ color:#e8e9ec }
+
+/* 浅色下键盘字母原来写死成白色，几乎看不见；空键/删除键也不该有圆底 */
+.gate2 .k i{ color: rgba(18,21,26,.42) }
+html[data-theme="dark"] .gate2 .k i{ color: rgba(255,255,255,.85) }
+.gate2 .k.empty, .gate2 .k.del{ background: none !important; border-color: transparent !important; box-shadow: none !important }
