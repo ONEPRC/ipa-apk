@@ -1083,6 +1083,114 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     }
   });
 
+  /* ================= iOS 边缘右滑返回（详情 / 二级页） =================
+     UIScreenEdgePan 的思路：左边缘 26px 起手 → 把当前页做成一张跟着手指走的
+     快照层（背景立刻切回上一页），松手按位移/速度决定「关掉」还是「弹回去」。 */
+  (function edgeBack(){
+    var EDGE = 26;
+    var drag = false, live = false, st = null, ghost = null, base = null;
+    var dx = 0, ww = 1, lastX = 0, lastT = 0, vx = 0;
+    var prevScreen = 'detail', prevDetail = null;
+
+    function blocked(){
+      if(state.screen === 'home') return true;
+      if(document.documentElement.classList.contains('gate-lock')) return true;
+      return !!document.querySelector('.spnl.on, .mebox.on, .sbg.on, #gate2');
+    }
+
+    function begin(){
+      base = document.querySelector('.app');
+      if(!base) return false;
+      var sy = window.pageYOffset || 0;
+      ghost = base.cloneNode(true);
+      Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
+      ghost.removeAttribute('id');
+      ghost.className = 'app pageghost';
+      ghost.style.top = (-sy) + 'px';
+      document.body.appendChild(ghost);
+
+      state.screen = 'home'; state.detail = null;      // 底下立刻是上一页
+      render();
+      base.style.transition = 'none';
+      base.style.transform = 'translateX(0)';
+      ww = window.innerWidth || document.documentElement.clientWidth || 320;
+      return true;
+    }
+
+    function follow(x){
+      dx = Math.max(0, x);
+      ghost.style.transform = 'translateX(' + dx + 'px)';
+      base.style.transform = 'translateX(' + (-dx * 0.28) + 'px)';
+    }
+
+    function finish(commit){
+      var g = ghost, b = base, w = ww;
+      ghost = null; base = null; live = false; drag = false;
+      if(!g) return;
+      g.style.transition = commit
+        ? 'transform .32s cubic-bezier(.32,.72,0,1)'
+        : 'transform .26s cubic-bezier(.22,1,.36,1)';
+      b.style.transition = 'transform .32s cubic-bezier(.32,.72,0,1)';
+      if(commit){
+        g.style.transform = 'translateX(100%)';
+        b.style.transform = 'translateX(' + (-w * 0.28) + 'px)';
+      } else {
+        g.style.transform = 'translateX(0)';
+        b.style.transform = 'translateX(0)';
+      }
+      setTimeout(function(){
+        g.remove();
+        b.style.transition = ''; b.style.transform = '';
+        if(!commit){                                   // 取消：把详情页还原回来
+          state.screen = prevScreen; state.detail = prevDetail;
+          render();
+        }
+      }, commit ? 340 : 280);
+    }
+
+    document.addEventListener('touchstart', function(e){
+      if(drag || blocked()) return;
+      var t = e.touches[0];
+      if(!t || t.clientX > EDGE) return;
+      drag = true; live = false;
+      prevScreen = state.screen; prevDetail = state.detail;
+      st = { x: t.clientX, y: t.clientY };
+      dx = 0; vx = 0; lastX = t.clientX; lastT = Date.now();
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function(e){
+      if(!drag) return;
+      var t = e.touches[0];
+      if(!t) return;
+      var ddx = t.clientX - st.x, ddy = t.clientY - st.y;
+      if(!live){
+        if(Math.abs(ddx) < 10 && Math.abs(ddy) < 10) return;
+        if(ddy > Math.abs(ddx) * .8 || ddx <= 0){ drag = false; return; }   // 竖滑/左滑，不接管
+        if(!begin()){ drag = false; return; }
+        live = true;
+      }
+      if(e.cancelable) e.preventDefault();
+      var now = Date.now();
+      if(now - lastT > 10){ vx = (t.clientX - lastX) / (now - lastT); lastX = t.clientX; lastT = now; }
+      follow(t.clientX - st.x);
+    }, { passive: false });
+
+    document.addEventListener('touchend', function(e){
+      if(!drag) return;
+      drag = false;
+      if(!live) return;
+      var far = dx > ww * 0.3;
+      var flick = vx > 0.45 && dx > 50;
+      finish(far || flick);
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', function(){
+      if(!drag) return;
+      drag = false;
+      if(live) finish(false);
+    }, { passive: true });
+  })();
+
   render();
 })();
 
