@@ -1493,6 +1493,22 @@ html[data-theme="dark"] .pageghost{ box-shadow:-1px 0 0 rgba(255,255,255,.14) }
 .pageghost .sheet, .pageghost .toast{ display:none !important }
 /* 页面本身只让系统接管竖滑，横滑手势才能稳定拿到 touchmove（否则 iOS 抢走手势会卡住） */
 .app{ touch-action:pan-y }
+
+/* ================= 顶部/底部边界不再冒异色块 =================
+   1) html / body 底色跟着主题走，和 .app 完全同色，滚到两端露出的就是同一个颜色
+   2) 不再写死浅灰 #f2f2f4 —— 深色模式下它就是顶上那块白
+   3) body 最少铺满一屏，短页面底部不会露出画布底色
+   4) 密码门 / 启动首帧有自己的渐变底，这里排除掉，免得把它们盖成纯色 */
+html:not(.gate-lock):not(.booting),
+html:not(.gate-lock):not(.booting) body{
+  background: var(--bg) !important;
+  background-color: var(--bg) !important;
 }
-html[data-theme="dark"] .pageghost{ box-shadow:-10px 0 28px rgba(0,0,0,.5) }
-.pageghost .sheet, .pageghost .toast{ display:none !important }
+body{ min-height:100vh }
+html, body{ overscroll-behavior-y: none }
+@media (min-width:481px){
+  html:not(.gate-lock):not(.booting),
+  html:not(.gate-lock):not(.booting) body{ background:#f2f2f4 !important }
+  html[data-theme="dark"]:not(.gate-lock):not(.booting),
+  html[data-theme="dark"]:not(.gate-lock):not(.booting) body{ background:#000 !important }
+}
