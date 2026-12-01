@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/1 20:48:08
+// 应用数据文件 —— 由本地管理页写入 2026/12/1 21:14:15
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796129288058,
+    "rev": 1796130855260,
     "categories": [
       "游戏",
       "应用",
@@ -30,6 +30,24 @@ window.APP_DATA = {
     "version": "V1.7"
   },
   "apps": [
+    {
+      "id": "amx4pxpe9",
+      "name": "Reloc",
+      "version": "1.0.7",
+      "category": "应用",
+      "platform": "iOS",
+      "size": "4.5MB",
+      "icon": "assets/Reloc-20261201131015.jpg",
+      "iconText": "",
+      "url": "https://pan.quark.cn/s/40faafc59682",
+      "pwd": "",
+      "description": "面向ios的外设级虚拟定位模拟工具",
+      "note": "虚拟定位",
+      "whatsNew": "全新模式：重新实现定位方式，现在无需电脑、无需配对文件，也无需代理、VPN 或依赖 Wi-Fi，蜂窝网络下同样可以直接使用，安装后打开即用。",
+      "date": "2026-12-01",
+      "addedAt": "2026-12-01T21:14",
+      "color": "rgb(127,172,199)"
+    },
     {
       "id": "amwz27uyi",
       "name": "番茄全系",
