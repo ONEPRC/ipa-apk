@@ -1119,8 +1119,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 
     function follow(x){
       dx = Math.max(0, x);
-      ghost.style.transform = 'translateX(' + dx + 'px)';
-      base.style.transform = 'translateX(' + (-dx * 0.28) + 'px)';
+      ghost.style.transform = 'translateX(' + dx + 'px)';   // 只有上层跟手，底层页面不动
     }
 
     function finish(commit){
@@ -1130,13 +1129,10 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       g.style.transition = commit
         ? 'transform .32s cubic-bezier(.32,.72,0,1)'
         : 'transform .26s cubic-bezier(.22,1,.36,1)';
-      b.style.transition = 'transform .32s cubic-bezier(.32,.72,0,1)';
       if(commit){
         g.style.transform = 'translateX(100%)';
-        b.style.transform = 'translateX(' + (-w * 0.28) + 'px)';
       } else {
         g.style.transform = 'translateX(0)';
-        b.style.transform = 'translateX(0)';
       }
       setTimeout(function(){
         g.remove();
