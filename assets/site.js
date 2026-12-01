@@ -1202,11 +1202,13 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 
   var dots = wrap.querySelector('#g2dots');
   var err = wrap.querySelector('#g2err');
+  var clearBtn = wrap.querySelector('#g2clear');
   for(var i = 0; i < LEN; i++) dots.appendChild(document.createElement('i'));
 
   function paint(){
     var ks = dots.children;
     for(var j = 0; j < ks.length; j++) ks[j].className = j < val.length ? 'on' : '';
+    if(clearBtn) clearBtn.textContent = val.length ? '删除' : '取消';
   }
   paint();
 
@@ -1291,8 +1293,8 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 
   wrap.querySelector('#g2clear').onclick = function(){
     if(wrap.classList.contains('locked')) return;
-    val = '';
     err.textContent = '';
+    if(val.length) val = val.slice(0, -1);
     paint();
   };
 
