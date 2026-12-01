@@ -1437,3 +1437,26 @@ html[data-theme="dark"] .gate2 .k i{ color: rgba(255,255,255,.85) }
 }
 .gate2 .g2-foot button:active{ opacity:.55 !important }
 .gate2 #g2clear{ font-size:17px !important }
+
+/* 空位键（左下/右下两个占位）必须完全隐形：深色主题的 .k 底要压掉 */
+.gate2 .k.empty,
+.gate2 .k.empty:active,
+.gate2 .k.empty:focus,
+html[data-theme="dark"] .gate2 .k.empty,
+html[data-theme="dark"] .gate2 .k.empty:active,
+html[data-theme="dark"] .gate2 .k.empty:focus{
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+
+/* 空位格子本身（span，不是按钮），不占任何视觉 */
+.gate2 .ks{
+  display:block; width:82px; height:82px;
+  background:none !important; border:0 !important; box-shadow:none !important;
+  pointer-events:none !important;
+}
