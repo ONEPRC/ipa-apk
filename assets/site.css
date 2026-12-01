@@ -1422,3 +1422,18 @@ html[data-theme="dark"] .gate2 .g2-foot button{ color:#e8e9ec }
 .gate2 .k i{ color: rgba(18,21,26,.42) }
 html[data-theme="dark"] .gate2 .k i{ color: rgba(255,255,255,.85) }
 .gate2 .k.empty, .gate2 .k.del{ background: none !important; border-color: transparent !important; box-shadow: none !important }
+
+/* 底部两个文字按钮，位置照 iOS 锁屏：左「获取密码」、右「取消」 */
+.gate2 .g2-foot{
+  display:flex !important; justify-content:space-between !important; align-items:center !important;
+  width:100% !important; max-width:372px !important; padding:0 40px !important;
+  margin-top:38px !important;
+  background:none !important;
+}
+.gate2 .g2-foot button{
+  background:none !important; border:0 !important; padding:8px 2px !important;
+  font-size:17px !important; font-weight:400 !important; letter-spacing:0 !important;
+  opacity:1 !important; cursor:pointer;
+}
+.gate2 .g2-foot button:active{ opacity:.55 !important }
+.gate2 #g2clear{ font-size:17px !important }
