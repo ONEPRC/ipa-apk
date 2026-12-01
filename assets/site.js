@@ -1215,6 +1215,18 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     }, { passive: true });
   })();
 
+  /* 给原生壳（iOS / Android）用：系统返回键 / 返回手势先问网页要不要自己消化 */
+  window.__appBack = function(){
+    try{
+      if(state.screen !== 'home'){
+        state.screen = 'home'; state.detail = null;
+        render(); restoreScroll(state.homeScroll);
+        return true;
+      }
+    }catch(e){}
+    return false;
+  };
+
   render();
 })();
 
