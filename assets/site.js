@@ -1274,11 +1274,16 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   var keys = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['','']];
   var pad = wrap.querySelector('#g2pad');
   keys.forEach(function(k){
+    var num = k[0], lab = k[1];
+    if(num === ''){
+      var sp = document.createElement('span');   // 空位只占格子，不是按钮，不画任何底
+      sp.className = 'ks';
+      pad.appendChild(sp);
+      return;
+    }
     var b = document.createElement('button');
     b.type = 'button';
-    var num = k[0], lab = k[1];
-    if(num === ''){ b.className = 'k empty'; }
-    else if(num === 'del'){ b.className = 'k del'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6H9L3 12l6 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg>'; }
+    if(num === 'del'){ b.className = 'k del'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6H9L3 12l6 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg>'; }
     else { b.className = 'k'; b.innerHTML = '<b>' + num + '</b>' + (lab ? '<i>' + lab + '</i>' : ''); }
     b.onclick = function(){
       if(wrap.classList.contains('locked')) return;
