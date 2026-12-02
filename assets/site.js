@@ -1102,7 +1102,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
      快照层（背景立刻切回上一页），松手按位移/速度决定「关掉」还是「弹回去」。 */
   (function edgeBack(){
     var EDGE = 26;
-    var drag = false, live = false, st = null, ghost = null, base = null;
+    var drag = false, live = false, st = null, ghost = null, base = null, settling = false;
     var dx = 0, ww = 1, lastX = 0, lastT = 0, vx = 0;
     var prevScreen = 'detail', prevDetail = null, prevScroll = 0;
 
@@ -1143,16 +1143,19 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       });
     }
 
+    function reduced(){
+      try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
+    }
+
     function finish(commit){
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
-      var g = ghost, b = base;
+      var g = ghost, b = base, from = dx, v0 = vx * 1000;   // px/s：接住松手瞬间的速度
       ghost = null; base = null; live = false; drag = false;
       if(!g) return;
-      g.style.transition = commit
-        ? 'transform .34s cubic-bezier(.32,.72,0,1)'
-        : 'transform .3s cubic-bezier(.22,.61,.36,1)';
-      g.style.transform = commit ? 'translate3d(100%,0,0)' : 'translate3d(0,0,0)';
-      setTimeout(function(){
+      settling = true;
+
+      function cleanup(){
+        settling = false;
         g.remove();
         document.documentElement.classList.remove('edge-swiping');
         if(b){ b.style.transition = ''; b.style.transform = ''; }
@@ -1161,12 +1164,42 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
           render();
           restoreScroll(prevScroll);
         }
-      }, commit ? 360 : 320);
+      }
+
+      if(reduced()){                                   // 减弱动态：交叉淡出，不滑动
+        var f0 = 0;
+        requestAnimationFrame(function fade(ts){
+          if(!g.parentNode) return;
+          if(!f0) f0 = ts;
+          var p = Math.min(1, (ts - f0) / 160);
+          g.style.opacity = String(1 - p);
+          if(p < 1) requestAnimationFrame(fade); else cleanup();
+        });
+        return;
+      }
+
+      var target = commit ? (ww + 12) : 0;             // 关掉：整屏滑出；取消：归位
+      var response = commit ? 0.34 : 0.3;              // 临界阻尼 damping 1.0 / response 0.3–0.4
+      var omega = 2 * Math.PI / response;
+      var d0 = from - target, t0 = 0;
+
+      function step(ts){                               // 解析弹簧：起始值 + 初速度，途中可被打断
+        if(!g.parentNode) return;
+        if(!t0) t0 = ts;
+        var t = (ts - t0) / 1000;
+        var e = Math.exp(-omega * t);
+        var x = target + (d0 + (v0 + omega * d0) * t) * e;
+        dx = x;
+        g.style.transform = 'translate3d(' + x + 'px,0,0)';   // 只写 transform，合成层内完成
+        if(Math.abs(x - target) < 1 || t > 0.55){ cleanup(); return; }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     }
 
     function abort(){                                  // 手势被系统/切后台打断时兜底清场
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
-      drag = false; live = false;
+      drag = false; live = false; settling = false;
       document.documentElement.classList.remove('edge-swiping');
       if(ghost){ ghost.remove(); ghost = null; }
       if(base){ base.style.transition = ''; base.style.transform = ''; base = null; }
@@ -1175,7 +1208,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     document.addEventListener('visibilitychange', function(){ if(document.hidden) abort(); });
 
     document.addEventListener('touchstart', function(e){
-      if(drag || ghost || blocked()) return;
+      if(drag || ghost || settling || blocked()) return;
       var t = e.touches[0];
       if(!t || t.clientX > EDGE) return;
       drag = true; live = false;
@@ -1206,9 +1239,12 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       if(!drag) return;
       drag = false;
       if(!live) return;
-      var far = dx > ww * 0.3;
-      var flick = vx > 0.45 && dx > 50;
-      finish(far || flick);
+      if(dx < 8){ finish(false); return; }
+      if(Date.now() - lastT > 90) vx = 0;              // 松手前停住了，不算甩动
+      if(vx > 1) vx = 1; if(vx < -1) vx = -1;          // 单帧抖动别把它算成飞出去
+      // 动量投影：按松手速度推算还会滑多远，再由投影点决定关掉/弹回（Apple: v/1000·d/(1-d), d≈0.998）
+      var projected = dx + vx * 499;
+      finish(projected > ww * 0.5);
     }, { passive: true });
 
     document.addEventListener('touchcancel', function(){
