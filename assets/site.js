@@ -631,7 +631,7 @@ function mvChips(all){
       return;
     }
     if(!list.length){
-      stage.innerHTML = mvChips(all) + '<div class="empty mvempty">这个分类还没片</div>';
+      stage.innerHTML = '<div class="empty mvempty">这个分类还没片</div>';
       return;
     }
     var pinned = list.filter(function(a){ return a.pinned; });
@@ -643,7 +643,7 @@ function mvChips(all){
       '<div class="mvhero"><div class="mvtrack" id="mvtrack">' + hero.map(mvSlide).join('') + '</div>' +
         (hero.length > 1 ? '<div class="mvdots" id="mvdots">' +
           hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
-      '</div>' + mvChips(all) +
+      '</div>' +
       '<div class="sect"><h3>全部影视</h3>' +
         '<button class="more" data-act="all">查看全部</button></div>' +
       '<div class="mvgrid">' + list.map(mvPoster).join('') + '</div>';
