@@ -1650,6 +1650,9 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
 }
 
 
-/* 影视宫格：剧名与片种居中 */
+/* 影视宫格：剧名与片种居中，长剧名折两行 */
 .mvgrid .mvcard{text-align:center}
-.mvgrid .mvcard b{margin-left:auto;margin-right:auto}
+.mvgrid .mvcard b{font-size:14px;line-height:1.3;white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin:9px 2px 0;text-align:center}
+.mvgrid .mvgl{text-align:center;margin-top:3px}
