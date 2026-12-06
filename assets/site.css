@@ -1639,7 +1639,7 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
   .mvinfo{bottom:38px}
 }
 @media (prefers-reduced-transparency: reduce){
-  html[data-page="movies"] .tabbar{background:rgba(28,28,30,.98)!important}
+  
   .mvblur{display:none}
 }
 
