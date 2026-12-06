@@ -997,7 +997,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   }
 
   function render(){
-    document.documentElement.dataset.page = (state.tab === 'movies' && state.screen !== 'help') ? 'movies' : '';
+    document.documentElement.dataset.page = (state.tab === 'movies' && state.screen === 'home') ? 'movies' : '';
     renderHead();
     // 公告（noticeOnlyToday）只在 Today 展示
     var nb = document.getElementById('notice');
