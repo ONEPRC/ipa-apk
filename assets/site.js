@@ -369,8 +369,7 @@
       '</div>' +
       '<div class="txt"><div class="kick">' + catOf(a) + '</div>' +
         '<h2>' + a.name + '</h2><p>' + (a.note || '') + '</p>' +
-        '<div class="foot"><div class="ic">' + iconHTML(a) + '</div>' +
-          '<div class="m"><b>' + a.name + '</b><span>' + meta(a) + '</span></div>' +
+        '<div class="cta"><span class="sz">' + meta(a) + '</span>' +
           '<button class="get" data-dl="' + dlState(a) + '">' + dlLabel(a) + '</button></div>' +
       '</div></div>';
   }
