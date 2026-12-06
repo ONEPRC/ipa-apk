@@ -597,8 +597,17 @@ function mvGenre(a){
   return '';
 }
 function mvChips(all){
-  var set = MV_GENRES.slice();
-  all.forEach(function(a){ var g = mvGenre(a); if(g && set.indexOf(g) < 0) set.push(g); });
+  var set = [];
+  all.forEach(function(a){
+    var g = mvGenre(a);
+    if(g && set.indexOf(g) < 0) set.push(g);
+  });
+  set.sort(function(x, y){
+    var ix = MV_GENRES.indexOf(x), iy = MV_GENRES.indexOf(y);
+    return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);
+  });
+  if(set.length < 2) return '';
+  if(state.genre && set.indexOf(state.genre) < 0) state.genre = '';
   return '<div class="mvseg">' + ['全部'].concat(set).map(function(g){
     var v = (g === '全部') ? '' : g;
     return '<button data-genre="' + v + '"' + (state.genre === v ? ' class="on"' : '') + '>' + g + '</button>';
