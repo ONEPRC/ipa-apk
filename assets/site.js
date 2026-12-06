@@ -548,6 +548,93 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       '<button class="btn" data-dl="' + dlState(a) + '">' + dlLabel(a) + '</button></div>';
   }
 
+  /* ---------- 影视页（Apple TV 风：满幅剧照 + 超大剧名） ---------- */
+  function mvTitleCls(name){
+    var n = 0, s = String(name || '');
+    for(var i = 0; i < s.length; i++) n += (/[\x00-\xff]/.test(s.charAt(i)) ? 1 : 2);
+    if(n <= 9) return 's1';
+    if(n <= 16) return 's2';
+    return 's3';
+  }
+  function mvMeta(a){
+    var bits = [];
+    if(a.note) bits.push(a.note);
+    if(a.size) bits.push(a.size);
+    if(a.version) bits.push('v' + a.version);
+    return bits.length ? bits.join(' · ') : catOf(a);
+  }
+  function mvHeroPic(a){
+    var bd = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '');
+    if(bd) return '<img class="mvpic" src="' + fixPath(bd) + '" alt="" draggable="false">';
+    if(a.icon) return '<div class="mvbg" style="background-image:url(\'' + fixPath(a.icon) + '\')"></div><div class="mvblur"></div>';
+    return '<div class="mvno" style="background:linear-gradient(155deg,' + color(a) + ' 0%,#131317 78%)"></div><div class="mvblur"></div>';
+  }
+  function mvSlide(a){
+    var st = dlState(a);
+    return '<div class="mvslide" data-open="' + a.id + '">' +
+      mvHeroPic(a) +
+      '<div class="mvveil"></div>' +
+      '<div class="mvinfo">' +
+        '<div class="mvttl ' + mvTitleCls(a.name) + '">' + a.name + '</div>' +
+        '<div class="mvmeta">' + mvMeta(a) + '</div>' +
+        (a.description ? '<div class="mvtag">' + String(a.description).replace(/\n/g, ' ') + '</div>' : '') +
+        '<button class="mvplay' + (st === 'got' ? ' got' : '') + '" data-dl="' + st + '">' +
+          '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>' + dlLabel(a) +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function mvPoster(a){
+    var img = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '') || a.icon;
+    return '<div class="mvcard" data-open="' + a.id + '"><div class="p">' +
+      (img ? '<img src="' + fixPath(img) + '" alt="" draggable="false">'
+           : '<div class="ph" style="background:' + color(a) + '">' + ((a.iconText || a.name || '?').slice(0, 2)) + '</div>') +
+      '</div><b>' + a.name + '</b></div>';
+  }
+  function renderMoviesHome(){
+    var stage = document.getElementById('stage');
+    var list = listFor('movies');
+    if(!list.length){
+      stage.innerHTML =
+        '<div class="empty mvempty">影视区还没上片</div>' +
+        '<div class="empty mvempty sub">新片会在群里通知，先看游戏和 App 吧</div>';
+      return;
+    }
+    var hero = list.slice().sort(function(x, y){
+      return (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) ||
+        String(latest(y)).localeCompare(String(latest(x)));
+    }).slice(0, 8);
+
+    stage.innerHTML =
+      '<div class="mvhero"><div class="mvtrack" id="mvtrack">' + hero.map(mvSlide).join('') + '</div>' +
+        (hero.length > 1 ? '<div class="mvdots" id="mvdots">' +
+          hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
+      '</div>' +
+      (list.length > 1
+        ? '<div class="sect"><h3>最近上架</h3></div><div class="mvrow">' + list.slice(0, 12).map(mvPoster).join('') + '</div>'
+        : '') +
+      '<div class="sect"><h3>' + (list.length > 1 ? '全部影视' : '最近上架') + '</h3>' +
+        '<button class="more" data-act="all">查看全部</button></div>' +
+      '<div class="list">' + list.map(row).join('') + '</div>';
+
+    (function(){
+      var tr = document.getElementById('mvtrack'), dt = document.getElementById('mvdots');
+      if(!tr || !dt) return;
+      var busy = false;
+      tr.addEventListener('scroll', function(){
+        if(busy) return; busy = true;
+        requestAnimationFrame(function(){
+          busy = false;
+          var w = tr.clientWidth || 1;
+          var idx = Math.round(tr.scrollLeft / w);
+          for(var i = 0; i < dt.children.length; i++){
+            dt.children[i].className = (i === idx ? 'on' : '');
+          }
+        });
+      }, { passive: true });
+    })();
+  }
+
   /* ---------- 三个页面 ---------- */
   function renderHome(){
     if(state.tab === 'today' && !listFor('today').length){
@@ -556,13 +643,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       var tbE = document.querySelector('.tabbar'); if(tbE) tbE.classList.add('ready');
       return;
     }
-    if(state.tab === 'movies' && !listFor('movies').length){
-      document.getElementById('stage').innerHTML =
-        '<div class="empty" style="padding:110px 0 0;text-align:center;color:var(--sub);font-size:15px">影视区还没上片</div>' +
-        '<div class="empty" style="padding:8px 0 0;text-align:center;color:var(--sub);font-size:13px">新片会在群里通知，先看游戏和 App 吧</div>';
-      var tbM = document.querySelector('.tabbar'); if(tbM) tbM.classList.add('ready');
-      return;
-    }
+    if(state.tab === 'movies'){ renderMoviesHome(); return; }
     var stage = document.getElementById('stage');
     var list = listFor(state.tab);
 
@@ -912,6 +993,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   }
 
   function render(){
+    document.documentElement.dataset.page = (state.tab === 'movies' && state.screen !== 'help') ? 'movies' : '';
     renderHead();
     // 公告（noticeOnlyToday）只在 Today 展示
     var nb = document.getElementById('notice');
@@ -1063,7 +1145,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     }
 
     // 「获取 / 下载」按钮：直接打开网盘链接
-    var gbtn = e.target.closest('.get,.btn,.dbtn');
+    var gbtn = e.target.closest('.get,.btn,.dbtn,.mvplay');
     if(gbtn){
       e.stopPropagation();
       var host = gbtn.closest('[data-open]');
@@ -1095,7 +1177,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     var card = e.target.closest('[data-open]');
     var hsw = card ? card.closest('.hscroll, .shots') : null;
     if(hsw && hsw._dragEnd && Date.now() - hsw._dragEnd < 200) return;   // 刚拖过，忽略这次点击
-    if(card && !e.target.closest('.btn,.get')){
+    if(card && !e.target.closest('.btn,.get,.mvplay')){
       var id = card.getAttribute('data-open');
       var app = ALL.filter(function(x){ return x.id === id; })[0];
       if(app){
