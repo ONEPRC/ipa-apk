@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/1 22:34:57
+// 应用数据文件 —— 由本地管理页写入 2026/12/6 19:57:49
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -8,7 +8,7 @@ window.APP_DATA = {
     "h1": "找到应用，",
     "h1accent": "一键转存。",
     "note": "链接指向夸克网盘 · 请先转存再下载",
-    "updated": "2026-12-01",
+    "updated": "2026-12-06",
     "title": "IPA&APK",
     "accent": "#100f0f",
     "pageSize": 10,
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796135697596,
+    "rev": 1796558269403,
     "categories": [
       "影视",
       "游戏",
@@ -31,6 +31,22 @@ window.APP_DATA = {
     "version": "V1.7"
   },
   "apps": [
+    {
+      "id": "amxbseoac",
+      "name": "请回答1988",
+      "version": "",
+      "category": "影视",
+      "platform": "",
+      "size": "",
+      "icon": "",
+      "iconText": "",
+      "url": "",
+      "pwd": "",
+      "description": "",
+      "note": "韩剧",
+      "date": "2026-12-06",
+      "addedAt": "2026-12-06T19:57"
+    },
     {
       "id": "amx4pxpe9",
       "name": "Reloc",
