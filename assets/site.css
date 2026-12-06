@@ -1628,7 +1628,7 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
 .mvcard b{display:block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvcard:active .p{opacity:.86;transform:scale(.985)}
-.mvgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:2px 0 0}
+.mvgl{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--sub);letter-spacing:.02em}.mvgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:2px 0 0}
 .mvgrid .mvcard{width:100%}
 .mvgrid .mvcard .p{width:100%}
 .mvwall{padding-bottom:12px}
