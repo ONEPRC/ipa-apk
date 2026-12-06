@@ -586,7 +586,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     '</div>';
   }
   function mvPoster(a){
-    var img = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '') || a.icon;
+    var img = a.poster || (a.shots && a.shots.length ? a.shots[0] : '') || a.backdrop || a.icon;
     return '<div class="mvcard" data-open="' + a.id + '"><div class="p">' +
       (img ? '<img src="' + fixPath(img) + '" alt="" draggable="false">'
            : '<div class="ph" style="background:' + color(a) + '">' + ((a.iconText || a.name || '?').slice(0, 2)) + '</div>') +
@@ -612,11 +612,12 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
           hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
       '</div>' +
       (list.length > 1
-        ? '<div class="sect"><h3>最近上架</h3></div><div class="mvrow">' + list.slice(0, 12).map(mvPoster).join('') + '</div>'
+        ? '<div class="sect"><h3>最近上架</h3><button class="more" data-act="all">全部</button></div>' +
+          '<div class="mvrow">' + list.slice(0, 9).map(mvPoster).join('') + '</div>'
         : '') +
       '<div class="sect"><h3>' + (list.length > 1 ? '全部影视' : '最近上架') + '</h3>' +
         '<button class="more" data-act="all">查看全部</button></div>' +
-      '<div class="list">' + list.map(row).join('') + '</div>';
+      '<div class="mvgrid">' + list.slice(0, 9).map(mvPoster).join('') + '</div>';
 
     (function(){
       var tr = document.getElementById('mvtrack'), dt = document.getElementById('mvdots');
@@ -890,7 +891,9 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
           return '<button class="segbtn' + (state.sort === o[0] ? ' on' : '') + '" data-sort="' + o[0] + '">' + o[1] + '</button>';
         }).join('') +
       '</div></div>' +
-      '<div class="list">' + items.map(row).join('') + '</div>';
+      (state.tab === 'movies'
+        ? '<div class="mvgrid mvwall">' + items.map(mvPoster).join('') + '</div>'
+        : '<div class="list">' + items.map(row).join('') + '</div>');
   }
 
   function renderDetail(){
