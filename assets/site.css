@@ -1563,7 +1563,10 @@ html[data-page="movies"] .sect h3{color:var(--ink)}
 
 .mvhero{position:relative;margin:0 -18px;height:min(600px,70vh);min-height:430px;overflow:hidden;background:#000;border-radius:0}
 .mvtrack{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  scroll-snap-type:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+@media (pointer: coarse){
+  .mvtrack{scroll-snap-type:x mandatory}
+}
 .mvtrack::-webkit-scrollbar{display:none}
 .mvslide{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:center;cursor:pointer}
 .mvpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
