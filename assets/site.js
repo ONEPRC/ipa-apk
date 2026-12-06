@@ -627,20 +627,16 @@ function mvChips(all){
     var hero = list.slice().sort(function(x, y){
       return (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) ||
         String(latest(y)).localeCompare(String(latest(x)));
-    }).slice(0, 8);
+    }).slice(0, 1);
 
     stage.innerHTML =
       '<div class="mvhero"><div class="mvtrack" id="mvtrack">' + hero.map(mvSlide).join('') + '</div>' +
         (hero.length > 1 ? '<div class="mvdots" id="mvdots">' +
           hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
       '</div>' + mvChips(all) +
-      (list.length > 1
-        ? '<div class="sect"><h3>最近上架</h3><button class="more" data-act="all">全部</button></div>' +
-          '<div class="mvrow">' + list.slice(0, 9).map(mvPoster).join('') + '</div>'
-        : '') +
-      '<div class="sect"><h3>' + (list.length > 1 ? '全部影视' : '最近上架') + '</h3>' +
-        '<button class="more" data-act="all">查看全部</button></div>' +
-      '<div class="mvgrid">' + list.slice(0, 9).map(mvPoster).join('') + '</div>';
+      '<div class="sect"><h3>全部影视</h3>' +
+        '<button class="more" data-act="all">筛选排序</button></div>' +
+      '<div class="mvgrid">' + list.map(mvPoster).join('') + '</div>';
 
     (function(){
       var tr = document.getElementById('mvtrack'), dt = document.getElementById('mvdots');
