@@ -1577,8 +1577,11 @@ html[data-page="movies"] .sect h3{color:var(--ink)}
 .mvblur{position:absolute;inset:-40px;backdrop-filter:blur(34px) saturate(150%);-webkit-backdrop-filter:blur(34px) saturate(150%);background:rgba(0,0,0,.25)}
 .mvno{position:absolute;inset:0}
 .mvveil{position:absolute;inset:0;background:linear-gradient(180deg,
-  rgba(0,0,0,.62) 0%,rgba(0,0,0,.14) 22%,rgba(0,0,0,0) 38%,
-  rgba(0,0,0,.34) 58%,rgba(0,0,0,.82) 84%,#000 99%)}
+  rgba(0,0,0,.74) 0%,rgba(0,0,0,.2) 20%,rgba(0,0,0,0) 36%,
+  rgba(0,0,0,.36) 58%,rgba(0,0,0,.8) 84%,rgba(0,0,0,.86) 100%)}
+html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(180deg,
+  rgba(0,0,0,.74) 0%,rgba(0,0,0,.2) 20%,rgba(0,0,0,0) 36%,
+  rgba(0,0,0,.36) 58%,rgba(0,0,0,.82) 84%,#000 99%)}
 .mvinfo{position:absolute;left:0;right:0;bottom:34px;padding:0 22px;text-align:center}
 .mvttl{font-weight:800;letter-spacing:-.02em;line-height:1.05;color:#fff;
   text-shadow:0 4px 24px rgba(0,0,0,.62);word-break:break-word}
