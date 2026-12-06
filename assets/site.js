@@ -54,7 +54,7 @@
   }
   var ALL = (DATA.apps || []).filter(function(a){ return a && a.name && isLive(a); });
   var COLOR = { '游戏':'#2b6e37', '应用':'#2f5fbf', '软件':'#15489c', '插件':'#5b3aa8', '其他':'#3a3a3c', '影视':'#7c2a38', '未分类':'#3a3a3c' };
-  var state = { tab:'today', screen:'home', listTitle:'', detail:null, q:'', sort:'default', homeScroll:0 };
+  var state = { tab:'today', screen:'home', listTitle:'', detail:null, q:'', sort:'default', homeScroll:0, genre:'' };
 
   /* 回到列表时把滚动位置还回去（iOS 里 pop 回上一页必须停在原位，不能回顶） */
   function restoreScroll(y){
@@ -585,7 +585,25 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       '</div>' +
     '</div>';
   }
-  function mvPoster(a){
+  var MV_GENRES = ['电影','电视剧','综艺'];
+function mvGenre(a){
+  if(a.genre) return a.genre;
+  var n = (a.note || '').split(/[·\/|,，]/)[0].trim();
+  if(MV_GENRES.indexOf(n) > -1) return n;
+  if(!n) return '';
+  if(n.indexOf('影') > -1) return '电影';
+  if(n.indexOf('剧') > -1) return '电视剧';
+  if(n.indexOf('综艺') > -1 || n.indexOf('秀') > -1) return '综艺';
+  return '';
+}
+function mvChips(all){
+  var set = MV_GENRES.slice();
+  all.forEach(function(a){ var g = mvGenre(a); if(g && set.indexOf(g) < 0) set.push(g); });
+  return '<div class="mvseg">' + ['全部'].concat(set).map(function(g){
+    var v = (g === '全部') ? '' : g;
+    return '<button data-genre="' + v + '"' + (state.genre === v ? ' class="on"' : '') + '>' + g + '</button>';
+  }).join('') + '</div>';
+}function mvPoster(a){
     var img = a.poster || (a.shots && a.shots.length ? a.shots[0] : '') || a.backdrop || a.icon;
     return '<div class="mvcard" data-open="' + a.id + '"><div class="p">' +
       (img ? '<img src="' + fixPath(img) + '" alt="" draggable="false">'
@@ -594,11 +612,16 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   }
   function renderMoviesHome(){
     var stage = document.getElementById('stage');
-    var list = listFor('movies');
-    if(!list.length){
+    var all = listFor('movies');
+    var list = state.genre ? all.filter(function(a){ return mvGenre(a) === state.genre; }) : all;
+    if(!all.length){
       stage.innerHTML =
         '<div class="empty mvempty">影视区还没上片</div>' +
         '<div class="empty mvempty sub">新片会在群里通知，先看游戏和 App 吧</div>';
+      return;
+    }
+    if(!list.length){
+      stage.innerHTML = mvChips(all) + '<div class="empty mvempty">这个分类还没片</div>';
       return;
     }
     var hero = list.slice().sort(function(x, y){
@@ -610,7 +633,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       '<div class="mvhero"><div class="mvtrack" id="mvtrack">' + hero.map(mvSlide).join('') + '</div>' +
         (hero.length > 1 ? '<div class="mvdots" id="mvdots">' +
           hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
-      '</div>' +
+      '</div>' + mvChips(all) +
       (list.length > 1
         ? '<div class="sect"><h3>最近上架</h3><button class="more" data-act="all">全部</button></div>' +
           '<div class="mvrow">' + list.slice(0, 9).map(mvPoster).join('') + '</div>'
@@ -884,8 +907,12 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 
   function renderListScreen(){
     var stage = document.getElementById('stage');
-    var items = sortItems(listFor(state.tab));
+    var base = listFor(state.tab);
+    var items = sortItems(state.tab === 'movies' && state.genre
+      ? base.filter(function(a){ return mvGenre(a) === state.genre; })
+      : base);
     stage.innerHTML =
+      (state.tab === 'movies' ? mvChips(base) : '') +
       '<div class="segwrap"><div class="seg">' +
         [['default','收录顺序'],['name','名称 A–Z'],['date','最近更新']].map(function(o){
           return '<button class="segbtn' + (state.sort === o[0] ? ' on' : '') + '" data-sort="' + o[0] + '">' + o[1] + '</button>';
@@ -1038,6 +1065,12 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     var av = e.target.closest('#avabtn, #avabtn2');
     if(av){ var m = document.getElementById('menu'); if(m) m.classList.toggle('open'); e.stopPropagation(); return; }
     if(!e.target.closest('#menu')){ var mm = document.getElementById('menu'); if(mm) mm.classList.remove('open'); }
+
+    var gb = e.target.closest('[data-genre]');
+    if(gb){
+      state.genre = gb.getAttribute('data-genre') || '';
+      render(); return;
+    }
 
     var act = e.target.closest('[data-act]');
     if(act){
