@@ -664,7 +664,53 @@ function mvChips(all){
         });
       }, { passive: true });
 
+      /* 电脑端鼠标拖拽：和 App 页精选卡同一套手感 —— 轴向锁定、rAF 节流、
+         松手按速度做动量投影，再平滑吸附到最近一张（拖动期间关掉 snap，收尾再开）。 */
+      var down = false, moved = false, axis = null, sx = 0, sy = 0, sl = 0;
+      var raf = 0, tgt = 0, lastX = 0, lastT = 0, vel = 0, pid = null, settle = 0;
 
+      tr.addEventListener('pointerdown', function(e){
+        if(e.pointerType !== 'mouse' || tr.children.length < 2) return;
+        down = true; moved = false; axis = null;
+        sx = e.clientX; sy = e.clientY; sl = tr.scrollLeft; tgt = sl;
+        lastX = e.clientX; lastT = performance.now(); vel = 0; pid = e.pointerId;
+        clearTimeout(settle); tr.style.scrollSnapType = 'none';
+        try{ tr.setPointerCapture(pid); }catch(err){}
+      });
+
+      tr.addEventListener('pointermove', function(e){
+        if(!down) return;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if(!axis){
+          if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if(axis === 'y'){ down = false; tr.style.scrollSnapType = ''; return; }   // 竖着滑交给页面
+          tr.classList.add('dragging');
+        }
+        moved = true;
+        if(e.cancelable) e.preventDefault();
+        var now = performance.now();
+        vel = (e.clientX - lastX) / Math.max(1, now - lastT);
+        lastX = e.clientX; lastT = now;
+        tgt = sl - dx;
+        if(!raf){ raf = requestAnimationFrame(function(){ raf = 0; if(down) tr.scrollLeft = tgt; }); }
+      });
+
+      function end(){
+        if(!down) return;
+        down = false;
+        if(raf){ cancelAnimationFrame(raf); raf = 0; }
+        tr.classList.remove('dragging');
+        var w = tr.clientWidth || 1;
+        var projected = tr.scrollLeft - vel * 260;               // 松手速度 × 惯性折算
+        var idx = Math.max(0, Math.min(tr.children.length - 1, Math.round(projected / w)));
+        tr.scrollTo({ left: idx * w, behavior: 'smooth' });
+        settle = setTimeout(function(){ tr.style.scrollSnapType = ''; }, 460);
+        if(moved){ tr._dragEnd = Date.now(); }                    // 拖完别把这次算点击
+      }
+      tr.addEventListener('pointerup', end);
+      tr.addEventListener('pointercancel', end);
+      tr.addEventListener('lostpointercapture', function(){ if(down) end(); });
     })();
   }
 
@@ -2068,7 +2114,7 @@ document.addEventListener('dragstart', function(e){
 
   document.addEventListener('pointerdown', function(e){
     if(e.pointerType && e.pointerType !== 'mouse') return;   // 触屏走原生滚动
-    var el = e.target.closest('.hscroll, .shots, .mvtrack');
+    var el = e.target.closest('.hscroll, .shots');
     if(!el) return;
     drag = {
       el: el, x: e.clientX, y: e.clientY, left: el.scrollLeft,
@@ -2139,7 +2185,7 @@ document.addEventListener('dragstart', function(e){
 
   document.addEventListener('pointerdown', function(e){
     if(e.pointerType && e.pointerType !== 'mouse') return;
-    var el = e.target.closest('.hscroll, .shots, .mvtrack');
+    var el = e.target.closest('.hscroll, .shots');
     if(!el) return;
     drag = { el: el, x: e.clientX, left: el.scrollLeft, moved: false };
     lastX = e.clientX; lastT = performance.now(); vel = 0;
