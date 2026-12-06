@@ -20,6 +20,7 @@ window.APP_DATA = {
     "icon": "assets/logo.png",
     "rev": 1796135697596,
     "categories": [
+      "影视",
       "游戏",
       "应用",
       "插件",
