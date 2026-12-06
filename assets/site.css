@@ -1653,3 +1653,9 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
 /* 影视详情：边缘右滑返回走淡出（不做跟手快照，避免和底层片单页拼在一起） */
 .app.mvback{opacity:0;transition:opacity .16s ease-out;pointer-events:none}
 @media (prefers-reduced-motion: reduce){ .app.mvback{transition:none} }
+/* 桌面端：影视大卡支持鼠标按住拖拽（触屏仍为原生横滑） */
+@media (min-width:900px){
+  .mvtrack{cursor:grab}
+  .mvtrack.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none;-webkit-user-select:none}
+  .mvtrack.dragging img{pointer-events:none}
+}
