@@ -664,39 +664,7 @@ function mvChips(all){
         });
       }, { passive: true });
 
-      // 桌面端：鼠标按住左右拖拽即可换卡（触屏仍走原生惯性滚动）
-      var down = false, sx = 0, sl = 0, moved = false, pid = null;
-      function snapToNearest(){
-        var w = tr.clientWidth || 1;
-        var idx = Math.max(0, Math.min(tr.children.length - 1, Math.round(tr.scrollLeft / w)));
-        tr.scrollTo({ left: idx * w, behavior: 'smooth' });
-      }
-      tr.addEventListener('pointerdown', function(e){
-        if(e.pointerType === 'touch' || tr.children.length < 2) return;
-        down = true; moved = false; sx = e.clientX; sl = tr.scrollLeft; pid = e.pointerId;
-        tr.classList.add('dragging');
-        tr.style.scrollSnapType = 'none';
-        try{ tr.setPointerCapture(pid); }catch(err){}
-      });
-      tr.addEventListener('pointermove', function(e){
-        if(!down) return;
-        var d = e.clientX - sx;
-        if(Math.abs(d) > 5) moved = true;
-        tr.scrollLeft = sl - d;
-        if(moved) e.preventDefault();
-      });
-      function end(){
-        if(!down) return;
-        down = false; pid = null;
-        tr.classList.remove('dragging');
-        tr.style.scrollSnapType = '';
-        snapToNearest();
-        if(moved) tr._dragEnd = Date.now();     // 拖完别把这次当成点击
-      }
-      tr.addEventListener('pointerup', end);
-      tr.addEventListener('pointercancel', end);
-      tr.addEventListener('pointerleave', function(){ if(down) end(); });
-      tr.addEventListener('dragstart', function(e){ e.preventDefault(); });
+
     })();
   }
 
@@ -2083,7 +2051,7 @@ document.addEventListener('click', function(e){
 /* 电脑端：Shift + 滚轮横向滑动（精选卡 / 详情多图） */
 document.addEventListener('wheel', function(e){
   if(!e.shiftKey) return;
-  var el = e.target.closest('.hscroll, .shots');
+  var el = e.target.closest('.hscroll, .shots, .mvtrack');
   if(!el) return;
   e.preventDefault();
   el.scrollLeft += (e.deltaY || e.deltaX);
@@ -2091,7 +2059,7 @@ document.addEventListener('wheel', function(e){
 
 /* 横滑区域里禁止浏览器原生拖图，否则鼠标一拖会把图片拽出来 */
 document.addEventListener('dragstart', function(e){
-  if(e.target.closest('.hscroll, .shots')) e.preventDefault();
+  if(e.target.closest('.hscroll, .shots, .mvtrack')) e.preventDefault();
 }, true);
 
 /* ===== 横滑拖拽：鼠标 + 触屏，轴向锁定 ===== */
@@ -2100,7 +2068,7 @@ document.addEventListener('dragstart', function(e){
 
   document.addEventListener('pointerdown', function(e){
     if(e.pointerType && e.pointerType !== 'mouse') return;   // 触屏走原生滚动
-    var el = e.target.closest('.hscroll, .shots');
+    var el = e.target.closest('.hscroll, .shots, .mvtrack');
     if(!el) return;
     drag = {
       el: el, x: e.clientX, y: e.clientY, left: el.scrollLeft,
@@ -2171,7 +2139,7 @@ document.addEventListener('dragstart', function(e){
 
   document.addEventListener('pointerdown', function(e){
     if(e.pointerType && e.pointerType !== 'mouse') return;
-    var el = e.target.closest('.hscroll, .shots');
+    var el = e.target.closest('.hscroll, .shots, .mvtrack');
     if(!el) return;
     drag = { el: el, x: e.clientX, left: el.scrollLeft, moved: false };
     lastX = e.clientX; lastT = performance.now(); vel = 0;
