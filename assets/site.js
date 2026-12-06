@@ -605,10 +605,11 @@ function mvChips(all){
   }).join('') + '</div>';
 }function mvPoster(a){
     var img = a.poster || (a.shots && a.shots.length ? a.shots[0] : '') || a.backdrop || a.icon;
+    var g = mvGenre(a);
     return '<div class="mvcard" data-open="' + a.id + '"><div class="p">' +
       (img ? '<img src="' + fixPath(img) + '" alt="" draggable="false">'
            : '<div class="ph" style="background:' + color(a) + '">' + ((a.iconText || a.name || '?').slice(0, 2)) + '</div>') +
-      '</div><b>' + a.name + '</b></div>';
+      '</div><b>' + a.name + '</b>' + (g ? '<span class="mvgl">' + g + '</span>' : '') + '</div>';
   }
   function renderMoviesHome(){
     var stage = document.getElementById('stage');
@@ -939,7 +940,7 @@ function mvChips(all){
       '<div class="dstats">' +
         '<div><em>版本</em><b>' + (a.version ? 'v' + a.version : '—') + '</b><small>当前版本</small></div>' +
         '<div><em>平台</em><b>' + String(plat).split('/').map(function(x){return x.trim();}).join('<br>') + '</b><small>系统</small></div>' +
-        '<div><em>分类</em><b>' + cat + '</b><small>类别</small></div>' +
+        '<div><em>分类</em><b>' + (mvGenre(a) || cat) + '</b><small>类别</small></div>' +
         '<div><em>大小</em><b>' + sizeNum(a.size) + '</b><small>' + sizeUnit(a.size) + '</small></div>' +
       '</div>' +
       (a.shots && a.shots.length
