@@ -635,7 +635,7 @@ function mvChips(all){
           hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
       '</div>' + mvChips(all) +
       '<div class="sect"><h3>全部影视</h3>' +
-        '<button class="more" data-act="all">筛选排序</button></div>' +
+        '<button class="more" data-act="all">查看全部</button></div>' +
       '<div class="mvgrid">' + list.map(mvPoster).join('') + '</div>';
 
     (function(){
