@@ -1610,22 +1610,28 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
 .mvdots i{width:5.5px;height:5.5px;border-radius:99px;background:rgba(255,255,255,.3);transition:width .2s,background .2s}
 .mvdots i.on{width:18px;background:rgba(255,255,255,.92)}
 
-.mvrow{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:2px 18px 4px;
+.mvrow{display:flex;gap:12px;overflow-x:auto;margin:0 -18px;padding:2px 18px 8px;
   scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .mvrow::-webkit-scrollbar{display:none}
-.mvcard{flex:0 0 auto;width:170px;scroll-snap-align:start;cursor:pointer}
-.mvcard .p{position:relative;width:170px;height:96px;border-radius:10px;overflow:hidden;background:var(--gray)}
-.mvcard .p img{width:100%;height:100%;object-fit:cover;display:block}
+.mvcard{flex:0 0 auto;width:108px;scroll-snap-align:start;cursor:pointer}
+.mvcard .p{position:relative;width:100%;aspect-ratio:2/3;border-radius:11px;overflow:hidden;background:var(--gray)}
+.mvcard .p img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .mvcard .p .ph{width:100%;height:100%;display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff}
 .mvcard .p::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(0,0,0,0) 62%,rgba(0,0,0,.5) 100%)}
-.mvcard b{display:block;margin-top:7px;font-size:12px;font-weight:600;color:var(--ink);
+  background:linear-gradient(180deg,rgba(0,0,0,0) 66%,rgba(0,0,0,.55) 100%)}
+.mvcard b{display:block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mvcard:active .p{opacity:.86}
+.mvcard:active .p{opacity:.86;transform:scale(.985)}
+.mvgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:2px 0 0}
+.mvgrid .mvcard{width:100%}
+.mvgrid .mvcard .p{width:100%}
+.mvwall{padding-bottom:12px}
 
 @media (min-width:900px){
   .mvhero{margin:0 -36px;height:400px;min-height:0;border-radius:16px}
-  .mvrow{margin:0 -36px;padding:2px 36px 6px}
+  .mvrow{margin:0 -36px;padding:2px 36px 8px}
+  .mvcard{width:132px}
+  .mvgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 14px}
   .mvttl.s1{font-size:64px}
   .mvttl.s2{font-size:52px}
   .mvttl.s3{font-size:40px}
