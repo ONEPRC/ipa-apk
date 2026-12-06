@@ -53,7 +53,7 @@
     return true;
   }
   var ALL = (DATA.apps || []).filter(function(a){ return a && a.name && isLive(a); });
-  var COLOR = { '游戏':'#2b6e37', '应用':'#2f5fbf', '软件':'#15489c', '插件':'#5b3aa8', '其他':'#3a3a3c', '未分类':'#3a3a3c' };
+  var COLOR = { '游戏':'#2b6e37', '应用':'#2f5fbf', '软件':'#15489c', '插件':'#5b3aa8', '其他':'#3a3a3c', '影视':'#7c2a38', '未分类':'#3a3a3c' };
   var state = { tab:'today', screen:'home', listTitle:'', detail:null, q:'', sort:'default', homeScroll:0 };
 
   /* 回到列表时把滚动位置还回去（iOS 里 pop 回上一页必须停在原位，不能回顶） */
@@ -307,7 +307,8 @@
   }
   function listFor(tab){
     if(tab === 'games') return ALL.filter(function(a){ return catOf(a) === '游戏'; });
-    if(tab === 'apps')  return ALL.filter(function(a){ return catOf(a) !== '游戏'; });
+    if(tab === 'movies') return ALL.filter(function(a){ return catOf(a) === '影视'; });
+    if(tab === 'apps')  return ALL.filter(function(a){ var c = catOf(a); return c !== '游戏' && c !== '影视'; });
     if(tab === 'today'){
       var t = todayKey();
       return ALL.filter(function(a){ return latest(a).slice(0,10) === t; })
@@ -315,12 +316,14 @@
     }
     return ALL;
   }
+  var TABL = { today:'Today', games:'游戏', apps:'App', movies:'影视', search:'搜索' };
+  function tabLabel(t){ return TABL[t || ''] || 'App'; }
 
   /* ---------- 头部 ---------- */
   function renderHead(){
     var box = document.getElementById('head');
     if(state.screen === 'home'){
-      var t = state.tab === 'today' ? 'Today' : (state.tab === 'games' ? '游戏' : (state.tab === 'apps' ? 'App' : '搜索'));
+      var t = tabLabel(state.tab);
       box.innerHTML =
         '<h1>' + t + '</h1>' +
         '<div class="avatar" id="avabtn" role="button" aria-label="设置"><img src="' + LOGO + '" alt=""></div>' +
@@ -338,7 +341,7 @@
         '</div>';
       return;
     }
-    var label = state.screen === 'help' ? '使用说明' : (state.tab === 'games' ? '游戏' : (state.tab === 'apps' ? 'App' : (state.tab === 'today' ? 'Today' : '搜索')));
+    var label = state.screen === 'help' ? '使用说明' : tabLabel(state.tab);
     box.innerHTML = '<button class="back" data-act="back">' +
       '<svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg>' + label + '</button>' +
       '<div class="avatar" id="avabtn2" role="button" aria-label="设置"><img src="' + LOGO + '" alt=""></div>' +
@@ -373,7 +376,7 @@
   }
   function featBlock(a){
     return '<div class="feat" data-open="' + a.id + '">' +
-      '<div class="kick">' + (state.tab === 'games' ? '本周热玩' : '现已推出') + '</div>' +
+      '<div class="kick">' + (state.tab === 'games' ? '本周热玩' : (state.tab === 'movies' ? '热门影视' : '现已推出')) + '</div>' +
       '<h2>' + a.name + '</h2><p class="sub1">' + (a.note || '') + '</p>' +
       '<div class="visual" style="background:' + color(a) + '">' + bgLayer(a) +
         iconHTML(a).replace('<img ', '<img class="big" ').replace('<span>', '<span class="big">') +
@@ -553,6 +556,13 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       var tbE = document.querySelector('.tabbar'); if(tbE) tbE.classList.add('ready');
       return;
     }
+    if(state.tab === 'movies' && !listFor('movies').length){
+      document.getElementById('stage').innerHTML =
+        '<div class="empty" style="padding:110px 0 0;text-align:center;color:var(--sub);font-size:15px">影视区还没上片</div>' +
+        '<div class="empty" style="padding:8px 0 0;text-align:center;color:var(--sub);font-size:13px">新片会在群里通知，先看游戏和 App 吧</div>';
+      var tbM = document.querySelector('.tabbar'); if(tbM) tbM.classList.add('ready');
+      return;
+    }
     var stage = document.getElementById('stage');
     var list = listFor(state.tab);
 
@@ -696,7 +706,8 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     var pinned = list.filter(function(a){ return a.pinned; });
     var feats = pinned.length ? pinned : list.slice(0, 1);
     var rest = list.filter(function(a){ return feats.indexOf(a) === -1; }).slice(0, 10);
-    var secTitle = state.tab === 'games' ? (list.length + ' 款近期佳作') : (list.length + ' 款大家都在用');
+    var secTitle = state.tab === 'games' ? (list.length + ' 款近期佳作')
+      : (state.tab === 'movies' ? (list.length + ' 部影视') : (list.length + ' 款大家都在用'));
     stage.innerHTML =
       '<div class="hscroll">' + feats.map(featBlock).join('') + '</div>' +
       '<div class="sect"><h3>' + secTitle + '</h3>' +
@@ -713,7 +724,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
           ev.preventDefault(); ev.stopPropagation();
           state.screen = 'list';
           state.q = ''; state.catf = '';
-          state.listTitle = state.tab === 'games' ? '游戏' : (state.tab === 'apps' ? 'App' : 'Today');
+          state.listTitle = tabLabel(state.tab);
           render(); window.scrollTo(0, 0);
         });
       }
@@ -921,7 +932,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     if(tb) tb.classList.add('ready');
     var hd = document.querySelector('.headdiv');
     if(hd) hd.style.display = (state.screen === 'home') ? '' : 'none';
-    if(state.screen === 'home' && (state.tab === 'games' || state.tab === 'apps')) setTimeout(fitCards, 0);
+    if(state.screen === 'home' && (state.tab === 'games' || state.tab === 'apps' || state.tab === 'movies')) setTimeout(fitCards, 0);
     try{ if(window.paintBadge) window.paintBadge(); }catch(e){}
     try{ if(window.clearLockIfIdle) window.clearLockIfIdle(); }catch(e){}
   }
@@ -965,7 +976,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       if(a2 === 'all'){
         state.screen = 'list';
         state.q = ''; state.catf = '';
-        state.listTitle = state.tab === 'games' ? '游戏' : (state.tab === 'apps' ? 'App' : 'Today');
+        state.listTitle = tabLabel(state.tab);
         render(); window.scrollTo(0, 0);
         return;
       }
@@ -1047,7 +1058,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
 
     var all = e.target.closest('[data-act="all"]');
     if(all){
-      state.listTitle = state.tab === 'games' ? (listFor('games').length + ' 款近期佳作') : (listFor(state.tab).length + ' 款大家都在用');
+      state.listTitle = state.tab === 'games' ? (listFor('games').length + ' 款近期佳作') : (state.tab === 'movies' ? (listFor('movies').length + ' 部影视') : (listFor(state.tab).length + ' 款大家都在用'));
       state.screen = 'list'; render(); window.scrollTo(0,0); return;
     }
 
@@ -1090,7 +1101,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
       if(app){
         if(state.screen === 'home') state.homeScroll = window.pageYOffset || 0;   // 进详情前记下列表滚到哪了
         state._prevScreen = state.screen; state.detail = app; state.screen = 'detail';
-        if(!state.listTitle) state.listTitle = state.tab === 'games' ? '游戏' : (state.tab === 'apps' ? '应用' : 'Today');
+        if(!state.listTitle) state.listTitle = state.tab === 'apps' ? '应用' : tabLabel(state.tab);
         render(); window.scrollTo(0,0);
       }
       return;
