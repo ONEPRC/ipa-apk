@@ -1653,3 +1653,7 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
   .mvtrack.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none;-webkit-user-select:none}
   .mvtrack.dragging img{pointer-events:none}
 }
+/* Today 卡片底部：体积在左、获取在右，不再重复剧名 */
+.card .cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:2px}
+.card .cta .sz{font-size:13px;opacity:.78;letter-spacing:.01em}
+.card .cta .get{padding:9px 26px}
