@@ -559,9 +559,10 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   function mvMeta(a){
     var bits = [];
     if(a.note) bits.push(a.note);
-    if(a.size) bits.push(a.size);
     if(a.version) bits.push('v' + a.version);
-    return bits.length ? bits.join(' · ') : catOf(a);
+    var sz = a.size ? '<em class="mvsz">' + a.size + '</em>' : '';
+    if(!bits.length) return sz || catOf(a);
+    return bits.join(' · ') + sz;
   }
   function mvHeroPic(a){
     var bd = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '');
