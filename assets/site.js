@@ -625,9 +625,9 @@ function mvChips(all){
       stage.innerHTML = mvChips(all) + '<div class="empty mvempty">这个分类还没片</div>';
       return;
     }
-    var hero = list.slice().sort(function(x, y){
-      return (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) ||
-        String(latest(y)).localeCompare(String(latest(x)));
+    var pinned = list.filter(function(a){ return a.pinned; });
+    var hero = pinned.length ? pinned.slice(0, 8) : list.slice().sort(function(x, y){
+      return String(latest(y)).localeCompare(String(latest(x)));
     }).slice(0, 1);
 
     stage.innerHTML =
