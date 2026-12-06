@@ -1553,13 +1553,7 @@ html[data-page="movies"][data-theme="dark"]{
 }
 html[data-page="movies"][data-theme="dark"] body,
 html[data-page="movies"][data-theme="dark"] .app{background:#000}
-html[data-page="movies"][data-theme="dark"] .tabbar{
-  background:rgba(40,40,45,.58)!important;
-  border:.5px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 30px rgba(0,0,0,.55)!important;
-}
-html[data-page="movies"][data-theme="dark"] .tab{color:#8c8c93}
-html[data-page="movies"][data-theme="dark"] .tab.on{background:rgba(255,255,255,.12)!important;color:#0a84ff}
+
 html[data-page="movies"][data-theme="dark"] .row .ic{background:#1c1c1e}
 html[data-page="movies"] .row::after{background:var(--line)}
 html[data-page="movies"] .sect h3{color:var(--ink)}
