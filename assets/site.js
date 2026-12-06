@@ -1288,8 +1288,7 @@ function mvChips(all){
     }
 
     function finish(commit){
-      if(raf){ cancelAnimationFrame(raf); raf = 0; }
-      var g = ghost, b = base, from = dx, v0 = vx * 1000;   // px/s：接住松手瞬间的速度
+        var g = ghost, b = base, from = dx, v0 = vx * 1000;   // px/s：接住松手瞬间的速度
       ghost = null; base = null; live = false; drag = false;
       if(!g) return;
       settling = true;
@@ -1338,8 +1337,7 @@ function mvChips(all){
     }
 
     function abort(){                                  // 手势被系统/切后台打断时兜底清场
-      if(raf){ cancelAnimationFrame(raf); raf = 0; }
-      drag = false; live = false; settling = false;
+        drag = false; live = false; settling = false;
       document.documentElement.classList.remove('edge-swiping');
       if(ghost){ ghost.remove(); ghost = null; }
       if(base){ base.style.transition = ''; base.style.transform = ''; base = null; }
@@ -2113,7 +2111,6 @@ document.addEventListener('dragstart', function(e){
     var moved = drag.moved && Math.abs(el.scrollLeft - drag.left) > 2;
     el.classList.remove('dragging');
     drag = null;
-    if(raf){ cancelAnimationFrame(raf); raf = 0; }
     if(moved){
       var glide = -vel * 220;
       if(Math.abs(glide) > 12){
@@ -2170,7 +2167,6 @@ document.addEventListener('dragstart', function(e){
     var el = drag.el, moved = drag.moved && Math.abs(el.scrollLeft - drag.left) > 2;
     el.classList.remove('dragging');
     drag = null;
-    if(raf){ cancelAnimationFrame(raf); raf = 0; }
     if(moved){
       // 惯性：按松手瞬间的速度滑一小段
       var glide = -vel * 220;
@@ -2221,7 +2217,7 @@ setTimeout(function(){ if(window.__appReady) window.__appReady(); }, 1200);
 /* ===== 影视满幅大卡：电脑端鼠标拖拽（与 App 页精选卡同一手感） ===== */
 (function mvDragBoot(){
   var track = null, down = false, moved = false, axis = null, sx = 0, sy = 0, sl = 0;
-  var raf = 0, tgt = 0, lastX = 0, lastT = 0, vel = 0, settle = 0;
+  var tgt = 0, lastX = 0, lastT = 0, vel = 0;
 
   document.addEventListener('pointerdown', function(e){
     if(e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -2230,8 +2226,6 @@ setTimeout(function(){ if(window.__appReady) window.__appReady(); }, 1200);
     track = el; down = true; moved = false; axis = null;
     sx = e.clientX; sy = e.clientY; sl = el.scrollLeft; tgt = sl;
     lastX = e.clientX; lastT = performance.now(); vel = 0;
-    clearTimeout(settle);
-    el.style.scrollSnapType = 'none';      // 拖的时候别被吸附抢走
   }, true);
 
   document.addEventListener('pointermove', function(e){
@@ -2240,7 +2234,7 @@ setTimeout(function(){ if(window.__appReady) window.__appReady(); }, 1200);
     if(!axis){
       if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if(axis === 'y'){ down = false; track.style.scrollSnapType = ''; return; }   // 竖着滑交给页面
+      if(axis === 'y'){ down = false; return; }   // 竖着滑交给页面
       track.classList.add('dragging');
     }
     moved = true;
@@ -2248,20 +2242,18 @@ setTimeout(function(){ if(window.__appReady) window.__appReady(); }, 1200);
     vel = (e.clientX - lastX) / Math.max(1, now - lastT);
     lastX = e.clientX; lastT = now;
     tgt = sl - dx;
-    if(!raf) raf = requestAnimationFrame(function(){ raf = 0; if(down && track) track.scrollLeft = tgt; });
+    track.scrollLeft = tgt;   // 直接跟手，不等下一帧（rAF 在高频事件下反而拖慢）
     if(e.cancelable) e.preventDefault();
   }, true);
 
   function end(){
     if(!down || !track) return;
     var el = track; down = false;
-    if(raf){ cancelAnimationFrame(raf); raf = 0; }
     el.classList.remove('dragging');
     var w = el.clientWidth || 1;
     var projected = el.scrollLeft - vel * 260;               // 松手速度 × 惯性折算
     var idx = Math.max(0, Math.min(el.children.length - 1, Math.round(projected / w)));
     el.scrollTo({ left: idx * w, behavior: 'smooth' });
-    settle = setTimeout(function(){ el.style.scrollSnapType = ''; }, 420);
     if(moved){ el._dragEnd = Date.now(); }                    // 拖完别把这次算点击
   }
   document.addEventListener('pointerup', end, true);
