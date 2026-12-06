@@ -1393,6 +1393,42 @@ function mvChips(all){
     }, { passive: true });
   })();
 
+  /* 影视详情：满幅深色页不做跟手快照（会和底层片单页拼成两页），
+     左边缘右滑改为「淡出返回」，手感干净也不会有半截卡住的画面。 */
+  (function mvBackFade(){
+    var EDGE = 26, sx = 0, sy = 0, live = false, busy = false;
+    function onDetail(){ return state.tab === 'movies' && state.screen === 'detail'; }
+    document.addEventListener('touchstart', function(e){
+      if(busy || !onDetail()) return;
+      var t = e.touches[0];
+      if(!t || t.clientX > EDGE) return;
+      sx = t.clientX; sy = t.clientY; live = true;
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e){
+      if(!live) return;
+      var t = e.touches[0];
+      if(!t) return;
+      var ddx = t.clientX - sx, ddy = t.clientY - sy;
+      if(ddy > Math.abs(ddx) * .8) live = false;        // 竖着滑的不算
+    }, { passive: true });
+    document.addEventListener('touchend', function(e){
+      if(!live) return;
+      live = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if(!t || t.clientX - sx < 60) return;             // 滑太短当误触
+      var app = document.querySelector('.app');
+      if(!app){ if(window.__appBack) window.__appBack(); return; }
+      busy = true;
+      app.classList.add('mvback');
+      setTimeout(function(){
+        app.classList.remove('mvback');
+        busy = false;
+        if(window.__appBack) window.__appBack();
+      }, 160);
+    }, { passive: true });
+    document.addEventListener('touchcancel', function(){ live = false; }, { passive: true });
+  })();
+
   /* 给原生壳（iOS / Android）用：系统返回键 / 返回手势先问网页要不要自己消化 */
   window.__appBack = function(){
     try{
