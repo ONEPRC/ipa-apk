@@ -1244,6 +1244,9 @@ function mvChips(all){
 
     function blocked(){
       if(state.screen === 'home') return true;
+      // 影视详情是满幅深色页，快照层跟手会和底层片单页拼在一起（底栏浮在深色页上方、白底透出），
+      // 这块不再接管边缘右滑，返回走页头的「‹ 影视」。
+      if(state.tab === 'movies' && state.screen === 'detail') return true;
       if(document.documentElement.classList.contains('gate-lock')) return true;
       return !!document.querySelector('.spnl.on, .mebox.on, .sbg.on, #gate2');
     }
