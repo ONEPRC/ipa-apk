@@ -1468,7 +1468,7 @@ html[data-theme="dark"] .gate2 .k.empty:focus{
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
   contain:layout paint style;
   isolation:isolate;
-  box-shadow:-1px 0 0 rgba(0,0,0,.16);
+  box-shadow:none;
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
   will-change:transform;
 }
@@ -1482,7 +1482,7 @@ html[data-theme="dark"] .gate2 .k.empty:focus{
   animation:none !important;
   transition:none !important;
 }
-html[data-theme="dark"] .pageghost{ box-shadow:-1px 0 0 rgba(0,0,0,.45) }
+html[data-theme="dark"] .pageghost{ box-shadow:none }
 .pageghost .tabbar{ display:none !important }
 .pageghost .sheet, .pageghost .toast{ display:none !important }
 /* 快照层要完全保持“克隆那一刻”的版式。
@@ -1500,6 +1500,8 @@ html[data-theme="dark"] .pageghost{ box-shadow:-1px 0 0 rgba(0,0,0,.45) }
 
 /* 边缘右滑期间：底栏提到滑动页之上，全程完整可见、不被滑过来的详情页切开 */
 html.edge-swiping .tabbar{ z-index:96 !important }
+html.edge-swiping,
+html.edge-swiping body{ background:var(--bg) !important }
 
 /* ================= 顶部/底部边界不再冒异色块 =================
    1) html / body 底色跟着主题走，和 .app 完全同色，滚到两端露出的就是同一个颜色
@@ -1512,7 +1514,7 @@ html:not(.gate-lock):not(.booting) body{
   background-color: var(--bg) !important;
 }
 body{ min-height:100vh }
-html, body{ overscroll-behavior-y: none }
+html, body{ overflow-x:hidden; overscroll-behavior:none }
 @media (min-width:481px){
   html:not(.gate-lock):not(.booting),
   html:not(.gate-lock):not(.booting) body{ background:#f2f2f4 !important }
