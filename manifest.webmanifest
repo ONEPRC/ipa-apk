@@ -1,6 +1,6 @@
 {
-  "name": "IPA&APK",
-  "short_name": "IPA&APK",
+  "name": "RepoX",
+  "short_name": "RepoX",
   "description": "应用索引 · 网盘分享",
   "start_url": "./index.html",
   "scope": "./",
