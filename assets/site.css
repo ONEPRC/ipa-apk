@@ -1534,7 +1534,7 @@ html, body{ overscroll-behavior-y: none }
 html[data-page="movies"] .app{position:relative;padding-top:0}
 html[data-page="movies"] .headwrap{position:absolute;left:0;right:0;top:0;z-index:9;padding:0 18px}
 html[data-page="movies"] .head{padding:calc(env(safe-area-inset-top,0px) + 22px) 0 12px;background:none}
-html[data-page="movies"] .head h1{color:#fff;font-size:32px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+html[data-page="movies"] .head h1{color:#fff;font-size:34px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
 html[data-page="movies"] .avatar{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 html[data-page="movies"] .avatar svg{opacity:.92}
 html[data-page="movies"] .headdiv,html[data-page="movies"] .notice{display:none}
