@@ -362,20 +362,61 @@
     if(a.size) bits.push(a.size);
     return bits.length ? bits.join(' · ') : '—';
   }
+  function promoEsc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function promoIcon(a){
+    if(a.icon) return '<img src="' + fixPath(a.icon) + '" alt="">';
+    if(a.shots && a.shots.length) return '<img src="' + fixPath(a.shots[0]) + '" alt="">';
+    return '<span>' + promoEsc(a.iconText || a.name || '?').slice(0, 2) + '</span>';
+  }
+  function promoEyebrow(a){
+    var cat = catOf(a);
+    if(cat === '影视') return '口碑回归 · ' + (a.genre || a.note || '影视');
+    if(cat === '游戏') return '本周热玩 · 游戏';
+    if(cat === '插件') return '实用工具 · 插件';
+    return '今日精选 · App';
+  }
+  function promoMeta(a){
+    var cat = catOf(a), bits = [];
+    if(cat === '影视'){
+      if(a.genre || a.note) bits.push(a.genre || a.note);
+    } else {
+      if(a.platform) bits.push(a.platform);
+      if(a.version) bits.push('v' + a.version);
+    }
+    if(a.size) bits.push(a.size);
+    return bits.length ? bits.join(' · ') : '—';
+  }
   function todayCard(a){
-    return '<div class="card" data-open="' + a.id + '" style="background:' + color(a) + '">' +
-      '<div class="art">' + bgLayer(a) +
-        ((a.shots && a.shots.length) ? '' : iconHTML(a)) +
-      '</div>' +
-      '<div class="txt"><div class="kick">' + catOf(a) + '</div>' +
-        '<h2>' + a.name + '</h2>' +
-        (a.category === '影视' ? '' : '<p>' + (a.note || '') + '</p>') +
-        '<div class="cta' + (a.category === '影视' ? ' solo' : '') + '">' +
-          (a.category === '影视'
-            ? '<div class="m"><span class="g">' + (a.note || a.genre || '影视') + '</span>' +
-              (a.size ? '<i class="dot"></i><span class="s">' + a.size + '</span>' : '') + '</div>'
-            : '<span class="sz">' + meta(a) + '</span>') +
-          '<button class="get" data-dl="' + dlState(a) + '">' + dlLabel(a) + '</button></div>' +
+    var cat = catOf(a);
+    var art = a.backdrop || '';
+    var shot = (a.shots && a.shots.length) ? a.shots[0] : '';
+    var blur = false;
+    if(!art && shot){ art = shot; blur = true; }
+    var badge = String(a.badge || '').trim();
+    var genre = a.genre || a.note || catOf(a);
+    var sub = String(a.note || '').trim();
+    if(sub === String(genre)) sub = '';
+    return '<div class="promo" data-open="' + a.id + '">' +
+      (art
+        ? '<div class="pbg' + (blur ? ' blur' : '') + '" style="background-image:url(\'' + fixPath(art) + '\')"></div>'
+        : '<div class="pfallback" style="background:linear-gradient(160deg,' + color(a) + ' 0%,#04101f 72%)">' + promoIcon(a) + '</div>') +
+      '<div class="pveil"></div>' +
+      (badge ? '<div class="pbadge"><i></i>' + promoEsc(badge) + '</div>' : '') +
+      '<div class="pcontent">' +
+        '<div class="peyebrow">' + promoEsc(promoEyebrow(a)) + '</div>' +
+        '<div class="ptitle">' + promoEsc(a.name) + '</div>' +
+        (sub ? '<div class="psub">' + promoEsc(sub) + '</div>' : '') +
+        '<div class="pdivider"></div>' +
+        '<div class="prow">' +
+          '<div class="picon">' + promoIcon(a) + '</div>' +
+          '<div class="pinfo"><div class="pname">' + promoEsc(a.name) + '</div>' +
+            '<div class="pmeta">' + promoEsc(promoMeta(a)) + '</div></div>' +
+          '<button class="get pget" data-dl="' + dlState(a) + '">' + dlLabel(a) + '</button>' +
+        '</div>' +
       '</div></div>';
   }
   function featBlock(a){
