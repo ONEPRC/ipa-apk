@@ -9,7 +9,7 @@ window.APP_DATA = {
     "h1accent": "一键转存。",
     "note": "链接指向夸克网盘 · 请先转存再下载",
     "updated": "2026-12-07",
-    "title": "IPA&APK",
+    "title": "RepoX",
     "accent": "#100f0f",
     "pageSize": 10,
     "notice": {
