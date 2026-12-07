@@ -368,8 +368,13 @@
         ((a.shots && a.shots.length) ? '' : iconHTML(a)) +
       '</div>' +
       '<div class="txt"><div class="kick">' + catOf(a) + '</div>' +
-        '<h2>' + a.name + '</h2><p>' + (a.note || '') + '</p>' +
-        '<div class="cta"><span class="sz">' + meta(a) + '</span>' +
+        '<h2>' + a.name + '</h2>' +
+        (a.category === '影视' ? '' : '<p>' + (a.note || '') + '</p>') +
+        '<div class="cta' + (a.category === '影视' ? ' solo' : '') + '">' +
+          (a.category === '影视'
+            ? '<div class="m"><span class="g">' + (a.note || a.genre || '影视') + '</span>' +
+              (a.size ? '<i class="dot"></i><span class="s">' + a.size + '</span>' : '') + '</div>'
+            : '<span class="sz">' + meta(a) + '</span>') +
           '<button class="get" data-dl="' + dlState(a) + '">' + dlLabel(a) + '</button></div>' +
       '</div></div>';
   }
