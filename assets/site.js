@@ -648,7 +648,7 @@ function mvChips(all){
         (hero.length > 1 ? '<div class="mvdots" id="mvdots">' +
           hero.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
       '</div>' +
-      '<div class="sect"><h3>全部影视</h3>' +
+      '<div class="sect"><h3>影视库</h3>' +
         '<button class="more" data-act="all">查看全部</button></div>' +
       '<div class="mvgrid">' + list.map(mvPoster).join('') + '</div>';
 
@@ -1258,12 +1258,21 @@ function mvChips(all){
     function begin(){
       base = document.querySelector('.app');
       if(!base) return false;
-      var sy = window.pageYOffset || 0;
+      var r0 = base.getBoundingClientRect();
+      var cs0 = window.getComputedStyle(base);
       ghost = base.cloneNode(true);
       Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
       ghost.removeAttribute('id');
       ghost.className = 'app pageghost';
-      ghost.style.top = (-sy) + 'px';
+      // 快照层锁死当前位置与内边距：随后 render() 会把 data-page 切回 home，
+      // .app 的 padding-top 会从 safe-area 变成 0，不锁就会整页向上跳（图标顶到状态栏）
+      ghost.style.top = r0.top + 'px';
+      ghost.style.left = r0.left + 'px';
+      ghost.style.right = 'auto';
+      ghost.style.width = r0.width + 'px';
+      ghost.style.margin = '0';
+      ghost.style.paddingTop = cs0.paddingTop;
+      ghost.style.paddingBottom = cs0.paddingBottom;
       document.body.appendChild(ghost);
       void ghost.offsetWidth;                          // 先建好合成层，第一帧就跟手
 
@@ -2216,8 +2225,11 @@ setTimeout(function(){ if(window.__appReady) window.__appReady(); }, 1200);
     var el = track; down = false;
     el.classList.remove('dragging');
     var w = el.clientWidth || 1;
-    var projected = el.scrollLeft - vel * 260;               // 松手速度 × 惯性折算
-    var idx = Math.max(0, Math.min(el.children.length - 1, Math.round(projected / w)));
+    var start = Math.round(sl / w);                           // 按下时停在第几张
+    var delta = (el.scrollLeft - sl) - vel * 140;             // 实际拖动 + 松手惯性
+    var idx = start;
+    if(Math.abs(delta) > 12) idx = start + (delta > 0 ? 1 : -1);   // 轻轻一拨就翻，不用过半
+    idx = Math.max(0, Math.min(el.children.length - 1, idx));
     el.scrollTo({ left: idx * w, behavior: 'smooth' });
     if(moved){ el._dragEnd = Date.now(); }                    // 拖完别把这次算点击
   }
