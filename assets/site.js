@@ -62,6 +62,7 @@
     var cur = window.pageYOffset || document.documentElement.scrollTop || 0;
     // 已经停在这个位置就不要再调 scrollTo：iOS 会被这次“原地滚动”唤醒，
     // 右侧弹出一条竖向滚动指示器，右滑取消回弹时特别明显。
+    if(y === 0 && cur <= 0) return;
     if(Math.abs(cur - y) < 1) return;
     window.scrollTo(0, y);
     requestAnimationFrame(function(){
