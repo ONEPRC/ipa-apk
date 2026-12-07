@@ -1502,6 +1502,11 @@ html[data-theme="dark"] .pageghost{ box-shadow:none }
 html.edge-swiping .tabbar{ z-index:96 !important }
 html.edge-swiping,
 html.edge-swiping body{ background:var(--bg) !important }
+/* 回弹到 0 前最后几像素时，右侧不要露出任何底层白缝 */
+html.edge-swiping::after{
+  content:""; position:fixed; top:0; right:0; bottom:0; width:3px;
+  background:var(--bg); z-index:95; pointer-events:none;
+}
 
 /* ================= 顶部/底部边界不再冒异色块 =================
    1) html / body 底色跟着主题走，和 .app 完全同色，滚到两端露出的就是同一个颜色
