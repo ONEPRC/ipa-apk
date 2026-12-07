@@ -46,6 +46,7 @@ window.APP_DATA = {
       "note": "彼得·帕克，破茧重生",
       "badge": "新片上线",
       "backdrop": "assets/spiderman-brandnewday.webp",
+      "icon": "assets/icon-spiderman.webp",
       "genre": "电影",
       "shots": [
         "assets/shot-20261206130416.webp"
