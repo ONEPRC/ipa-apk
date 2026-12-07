@@ -1485,6 +1485,16 @@ html[data-theme="dark"] .gate2 .k.empty:focus{
 html[data-theme="dark"] .pageghost{ box-shadow:-1px 0 0 rgba(255,255,255,.14) }
 .pageghost .tabbar{ display:none !important }
 .pageghost .sheet, .pageghost .toast{ display:none !important }
+/* 快照层要完全保持“克隆那一刻”的版式。
+   影视首页皮肤 html[data-page="movies"] 对 .app 一视同仁，切回首页的瞬间也会套到快照层上：
+   页头 .headwrap 变成绝对定位、脱离文档流，于是页头压到详情页图标上、图标被顶到顶部。
+   这里把快照层的页头几何钉回普通详情页，不跟随首页皮肤。 */
+.pageghost .headwrap{ position:static !important; padding:0 !important }
+.pageghost .head{ padding:16px 0 12px !important; min-height:46px !important; background:none !important }
+.pageghost .head h1{ font-size:34px !important; color:var(--ink) !important; text-shadow:none !important }
+.pageghost .avatar{ background:transparent !important; border:0 !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important }
+.pageghost .headdiv, .pageghost .notice{ display:none !important }
 /* 页面本身只让系统接管竖滑，横滑手势才能稳定拿到 touchmove（否则 iOS 抢走手势会卡住） */
 .app{ touch-action:pan-y }
 
