@@ -1024,6 +1024,7 @@ img{touch-action:auto !important}
   width:calc(100% - 36px) !important;
 }
 .shots .shotitem img{width:100% !important;height:100% !important;object-fit:cover !important;display:block}
+html[data-theme="dark"] .shots .shotitem{background:#101114}
 
 /* 电脑端：顶部大卡正好两张；详情多图露出下一张 */
 @media (min-width:900px){
