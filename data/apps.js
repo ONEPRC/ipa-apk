@@ -49,8 +49,7 @@ window.APP_DATA = {
       "icon": "assets/icon-spiderman.webp",
       "genre": "电影",
       "shots": [
-        "assets/spiderman-brandnewday.webp",
-        "assets/shot-20261206130416.webp"
+        "assets/spiderman-brandnewday.webp"
       ],
       "date": "2026-12-06",
       "addedAt": "2026-12-06T21:04",
