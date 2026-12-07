@@ -70,6 +70,12 @@
     });
   }
 
+  /* 进详情/切页回到顶部时，已经在顶部就别再调 scrollTo，避免 iOS 闪出右侧滚动条 */
+  function jumpTop(){
+    var cur = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if(cur > 0) window.scrollTo(0, 0);
+  }
+
   function catOf(a){ return a.category || '未分类'; }
 
   /* 从图标提取主色，作为卡片底色（失败则回退分类色） */
@@ -564,7 +570,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
     detail: function(a){
       if(!a) return;
       state.detail = a; state.screen = 'detail'; state.listTitle = '账户';
-      render(); window.scrollTo(0, 0);
+      render(); jumpTop();
     }
   };
 
@@ -1220,7 +1226,7 @@ function mvChips(all){
       if(hit){
         state.detail = hit; state.screen = 'detail';
         state.listTitle = '搜索';
-        render(); window.scrollTo(0, 0);
+        render(); jumpTop();
         return;
       }
       state.q = word; render(); return;
@@ -1281,7 +1287,7 @@ function mvChips(all){
         if(state.screen === 'home') state.homeScroll = window.pageYOffset || 0;   // 进详情前记下列表滚到哪了
         state._prevScreen = state.screen; state.detail = app; state.screen = 'detail';
         if(!state.listTitle) state.listTitle = state.tab === 'apps' ? '应用' : tabLabel(state.tab);
-        render(); window.scrollTo(0,0);
+        render(); jumpTop();
       }
       return;
     }
