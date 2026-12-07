@@ -1286,11 +1286,10 @@ function mvChips(all){
 
     function follow(x){
       dx = Math.max(0, Math.min(ww, x));
-      if(raf) return;                                  // 每个动画帧只写一次 transform
-      raf = requestAnimationFrame(function(){
-        raf = 0;
-        if(ghost) ghost.style.transform = 'translate3d(' + dx + 'px,0,0)';  // 只有上层跟手，底层不动
-      });
+      if(!ghost) return;
+      // 直接写，不再排队等 rAF：iOS WebView 在页面重排/图片解码时会把 rAF 压后，
+      // 快照层就会卡在上一帧，手指继续拖也不动（表现为右滑卡住）
+      ghost.style.transform = 'translate3d(' + dx + 'px,0,0)';
     }
 
     function reduced(){
@@ -1302,8 +1301,12 @@ function mvChips(all){
       ghost = null; base = null; live = false; drag = false;
       if(!g) return;
       settling = true;
+      var done = false, watchdog = 0;
 
       function cleanup(){
+        if(done) return;
+        done = true;
+        clearTimeout(watchdog);
         settling = false;
         g.remove();
         document.documentElement.classList.remove('edge-swiping');
@@ -1344,6 +1347,13 @@ function mvChips(all){
         requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
+      // rAF 被系统压死时的兜底：超过 520ms 无论动画跑到哪，都收尾并清掉快照层，
+      // 不然快照会永远停在半路，页面就像被卡住
+      watchdog = setTimeout(function(){
+        if(!g.parentNode){ cleanup(); return; }
+        g.style.transform = 'translate3d(' + target + 'px,0,0)';
+        cleanup();
+      }, 520);
     }
 
     function abort(){                                  // 手势被系统/切后台打断时兜底清场
