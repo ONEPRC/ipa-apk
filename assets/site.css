@@ -1657,3 +1657,8 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
 .card .cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:2px}
 .card .cta .sz{font-size:13px;opacity:.78;letter-spacing:.01em}
 .card .cta .get{padding:9px 26px}
+.card .cta.solo{padding-top:10px}
+.card .cta .m{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;line-height:1.25}
+.card .cta .m .g{opacity:.92;white-space:nowrap}
+.card .cta .m .dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.42;flex:0 0 auto}
+.card .cta .m .s{font-size:13px;opacity:.72;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
