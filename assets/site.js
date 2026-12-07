@@ -58,8 +58,16 @@
 
   /* 回到列表时把滚动位置还回去（iOS 里 pop 回上一页必须停在原位，不能回顶） */
   function restoreScroll(y){
-    window.scrollTo(0, y || 0);
-    requestAnimationFrame(function(){ window.scrollTo(0, y || 0); });   // 布局刚重建时再校一次
+    y = y || 0;
+    var cur = window.pageYOffset || document.documentElement.scrollTop || 0;
+    // 已经停在这个位置就不要再调 scrollTo：iOS 会被这次“原地滚动”唤醒，
+    // 右侧弹出一条竖向滚动指示器，右滑取消回弹时特别明显。
+    if(Math.abs(cur - y) < 1) return;
+    window.scrollTo(0, y);
+    requestAnimationFrame(function(){
+      var now = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if(Math.abs(now - y) >= 1) window.scrollTo(0, y);
+    });
   }
 
   function catOf(a){ return a.category || '未分类'; }
