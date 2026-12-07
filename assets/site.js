@@ -1382,6 +1382,7 @@ function mvChips(all){
         var t = (ts - t0) / 1000;
         var e = Math.exp(-omega * t);
         var x = target + (d0 + (v0 + omega * d0) * t) * e;
+        if(!commit && x < 0) x = 0;
         dx = x;
         g.style.transform = 'translate3d(' + x + 'px,0,0)';   // 只写 transform，合成层内完成
         if(Math.abs(x - target) < 1 || t > 0.55){ cleanup(); return; }
