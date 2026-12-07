@@ -394,15 +394,15 @@
     var cat = catOf(a);
     var art = a.backdrop || '';
     var shot = (a.shots && a.shots.length) ? a.shots[0] : '';
-    var blur = false;
-    if(!art && shot){ art = shot; blur = true; }
+    var pos = '30% center';
+    if(!art && shot){ art = shot; pos = 'center top'; }
     var badge = String(a.badge || '').trim();
     var genre = a.genre || a.note || catOf(a);
     var sub = String(a.note || '').trim();
     if(sub === String(genre)) sub = '';
     return '<div class="promo" data-open="' + a.id + '">' +
       (art
-        ? '<div class="pbg' + (blur ? ' blur' : '') + '" style="background-image:url(\'' + fixPath(art) + '\')"></div>'
+        ? '<div class="pbg" style="background-image:url(\'' + fixPath(art) + '\');background-position:' + pos + '"></div>'
         : '<div class="pfallback" style="background:linear-gradient(160deg,' + color(a) + ' 0%,#04101f 72%)">' + promoIcon(a) + '</div>') +
       '<div class="pveil"></div>' +
       (badge ? '<div class="pbadge"><i></i>' + promoEsc(badge) + '</div>' : '') +
