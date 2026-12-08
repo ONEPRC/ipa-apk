@@ -1482,15 +1482,15 @@ function mvChips(all){
       if(e.touches.length !== 1) return;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
     }, { passive: true });
-    document.addEventListener('touchmove', function(e){
+    window.addEventListener('touchmove', function(e){
       if(e.touches.length !== 1) return;
       var t = e.touches[0];
       var dy = t.clientY - sy, dx = Math.abs(t.clientX - sx);
       if(dy < 12 || dx > dy * .7) return;                      // 横滑/斜滑交给边缘返回逻辑
       if((window.pageYOffset || document.documentElement.scrollTop || 0) > 0) return;
       if(e.target.closest('.sheet,.spnl,.mebox,.sbody,.hscroll,.shots,.mvtrack,.mvrow,.menu,.tabbar,[data-scroll]')) return;
-      if(e.cancelable) e.preventDefault();                    // 顶部下拉不再走原生 bounce / 刷新
-    }, { passive: false });
+      if(e.cancelable){ e.preventDefault(); e.stopPropagation(); } // 顶部下拉不再走原生 bounce / 刷新
+    }, { passive: false, capture: true });
   })();
 
   /* 给原生壳（iOS / Android）用：系统返回键 / 返回手势先问网页要不要自己消化 */
