@@ -1816,7 +1816,8 @@ function mvChips(all){
 
   bar.addEventListener('pointerdown', function(e){
     if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(pointerId !== null) return;
+    if(e.isPrimary === false) return;
+    if(pointerId !== null) clearPointer();
     settling = false;
     pointerId = e.pointerId;
     startX = lastX = e.clientX;
