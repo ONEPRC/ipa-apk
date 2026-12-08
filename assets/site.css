@@ -1824,7 +1824,7 @@ html[data-theme="dark"]{
 }
 html[data-theme="dark"] .tabbar{background:var(--liq-bg)!important;border-color:var(--liq-border)!important}
 .tabind{
-  position:absolute;top:4px;bottom:4px;left:4px;z-index:0;width:calc((100% - 8px)/5 + 4px);
+  position:absolute;top:4px;bottom:4px;left:4px;z-index:0;width:calc((100% - 8px)/5);
   border:1px solid var(--liq-pill-border);border-radius:999px;pointer-events:none;
   background:var(--liq-pill-bg);
   -webkit-backdrop-filter:blur(18px) saturate(250%);backdrop-filter:blur(18px) saturate(250%);
@@ -1852,6 +1852,12 @@ html[data-theme="dark"] .tabind::after{background:linear-gradient(90deg,transpar
 }
 .tab svg{width:23px;height:23px}
 .tab.on{background:none!important;color:var(--liq-on)!important;font-weight:650}
+/* 选中态只保留移动镜片这一层；旧主题的 .tab.on 底色在深色下权重更高，必须按同一层级压掉 */
+html[data-theme="dark"] .tabbar .tab.on,
+html[data-theme="light"] .tabbar .tab.on{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+}
 .tab.on svg{filter:drop-shadow(0 0 7px rgba(90,140,255,.24))}
 .tabbar.dragging .tab{transition:none!important}
 .tabbar.dragging .tabind{transition:none!important}
