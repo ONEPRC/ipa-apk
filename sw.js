@@ -1,6 +1,6 @@
 /* RepoX Service Worker —— 网络优先，离线兜底 */
-const CACHE = 'repox-v19';
-const CORE = ['./index.html', './manifest.webmanifest', './data/apps.js', './assets/site-20261208d.css', './assets/site-20261208d.js'];
+const CACHE = 'repox-v20';
+const CORE = ['./index.html', './manifest.webmanifest', './data/apps.js', './assets/site-20261208e.css', './assets/site-20261208e.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
