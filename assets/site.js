@@ -1329,13 +1329,13 @@ function mvChips(all){
       ghost.style.margin = '0';
       ghost.style.paddingTop = cs0.paddingTop;
       ghost.style.paddingBottom = cs0.paddingBottom;
+      document.documentElement.classList.add('edge-swiping');   // 先上滑动态，快照层不会被空闲态裁掉
       document.body.appendChild(ghost);
       void ghost.offsetWidth;                          // 先建好合成层，第一帧就跟手
 
       state.screen = 'home'; state.detail = null;      // 底下立刻是上一页
       render();
       restoreScroll(state.homeScroll);                 // 底下这一页也停在上次离开的位置
-      document.documentElement.classList.add('edge-swiping');   // 底栏浮到滑动页之上
       ww = window.innerWidth || document.documentElement.clientWidth || 320;
       return true;
     }
