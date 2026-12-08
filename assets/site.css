@@ -1899,3 +1899,6 @@ html[data-theme="dark"] .searchbar{background:var(--liq-search-bg)!important;bor
   .tabind{background:var(--sel)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 1px var(--ink)!important}
   .tab.on{color:var(--blue)!important}
 }
+
+@media(min-width:900px){ .tabbar{ width:520px } }
+
