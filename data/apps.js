@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/7 20:20:09
+// 应用数据文件 —— 由本地管理页写入 2026/12/8 22:09:17
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -8,7 +8,7 @@ window.APP_DATA = {
     "h1": "找到应用，",
     "h1accent": "一键转存。",
     "note": "链接指向夸克网盘 · 请先转存再下载",
-    "updated": "2026-12-07",
+    "updated": "2026-12-08",
     "title": "RepoX",
     "accent": "#100f0f",
     "pageSize": 10,
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796646009062,
+    "rev": 1796738957407,
     "categories": [
       "影视",
       "游戏",
@@ -38,7 +38,7 @@ window.APP_DATA = {
       "category": "影视",
       "platform": "",
       "size": "86G",
-      "icon": "",
+      "icon": "assets/icon-spiderman.webp",
       "iconText": "",
       "url": "",
       "pwd": "",
@@ -46,7 +46,6 @@ window.APP_DATA = {
       "note": "彼得·帕克，破茧重生",
       "badge": "新片上线",
       "backdrop": "assets/spiderman-brandnewday.webp",
-      "icon": "assets/icon-spiderman.webp",
       "genre": "电影",
       "shots": [
         "assets/spiderman-brandnewday.webp"
@@ -70,7 +69,7 @@ window.APP_DATA = {
       "pwd": "",
       "description": "故事以1988年首尔奥运会为背景，讲述居住在首尔市道峰区双门洞的五个家庭的故事。这五个家庭的孩子中，德顺、善宇、东龙、崔泽、正焕都出生于1971年，是从小一起长大的好朋友。1988年，他们18岁，有共同的兴趣爱好，有共同崇拜的偶像，五个男女之间也有暧昧的感情，在那个纯真的年代，他们共同谱写了许多美好的回忆。",
       "note": "双门洞的五家人，又回来了",
-      "badge": "高分回归",
+      "badge": "经典",
       "genre": "电视剧",
       "backdrop": "assets/shot-20261206125057.webp",
       "shots": [
@@ -79,8 +78,8 @@ window.APP_DATA = {
       "date": "2026-12-06",
       "addedAt": "2026-12-06T19:57",
       "color": "rgb(31,31,34)",
-      "updatedAt": "2026-12-06T22:33",
-      "pinned": true
+      "pinned": true,
+      "updatedAt": "2026-12-08T22:09"
     },
     {
       "id": "amx4pxpe9",
