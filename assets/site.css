@@ -1771,3 +1771,131 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
   .promo{transition:none !important}
   .promo:active{transform:none !important}
 }
+
+/* ===== 液态玻璃层：底栏 / 菜单 / 弹窗 / 搜索框 ===== */
+:root{
+  --liq-bg:linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.56) 34%,rgba(248,248,250,.66) 100%);
+  --liq-border:rgba(255,255,255,.88);
+  --liq-shadow:0 20px 48px rgba(0,0,0,.18),0 2px 7px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.86),inset 0 -1px 0 rgba(255,255,255,.38);
+  --liq-pill-bg:
+    radial-gradient(115% 145% at 18% 0%,rgba(255,255,255,.96),rgba(255,255,255,.46) 44%,rgba(255,255,255,.18) 100%),
+    radial-gradient(95% 110% at 82% 100%,rgba(0,122,255,.16),transparent 62%),
+    linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.26));
+  --liq-pill-border:rgba(255,255,255,.92);
+  --liq-pill-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(255,255,255,.42),0 8px 20px rgba(0,0,0,.12),0 0 0 1px rgba(255,255,255,.54);
+  --liq-label:rgba(10,10,12,.58);
+  --liq-on:#0066ff;
+  --liq-menu-bg:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.58));
+  --liq-search-bg:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.58));
+  --liq-surface-border:rgba(255,255,255,.82);
+  --liq-surface-shadow:0 16px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="dark"]{
+  --liq-bg:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 30%,rgba(8,8,10,.28) 64%,rgba(8,8,10,.44));
+  --liq-border:rgba(255,255,255,.24);
+  --liq-shadow:0 20px 48px rgba(0,0,0,.55),0 2px 7px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.20);
+  --liq-pill-bg:
+    radial-gradient(115% 145% at 18% 0%,rgba(255,255,255,.38),transparent 46%),
+    radial-gradient(95% 110% at 82% 100%,rgba(62,112,255,.28),transparent 62%),
+    linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.055) 56%,rgba(8,8,10,.12));
+  --liq-pill-border:rgba(255,255,255,.32);
+  --liq-pill-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -14px 24px rgba(0,0,0,.18),0 10px 24px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.12),0 0 22px rgba(66,118,255,.14);
+  --liq-label:rgba(255,255,255,.63);
+  --liq-on:#9abfff;
+  --liq-menu-bg:linear-gradient(180deg,rgba(255,255,255,.10),rgba(30,30,33,.42));
+  --liq-search-bg:linear-gradient(180deg,rgba(255,255,255,.09),rgba(28,28,30,.40));
+  --liq-surface-border:rgba(255,255,255,.16);
+  --liq-surface-shadow:0 22px 56px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* 底栏：胶囊镜片 + 实时背景模糊 + 边缘高光 */
+.tabbar{
+  height:64px;padding:4px;border:1px solid var(--liq-border)!important;
+  background:var(--liq-bg)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(225%) brightness(1.06);
+  backdrop-filter:blur(26px) saturate(225%) brightness(1.06);
+  box-shadow:var(--liq-shadow)!important;
+  touch-action:pan-y;isolation:isolate;
+}
+.tabbar::before{
+  content:"";position:absolute;left:9%;right:9%;top:2px;height:1px;pointer-events:none;z-index:7;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),rgba(255,255,255,.30),transparent);
+  filter:blur(.35px);opacity:.86;
+}
+html[data-theme="dark"] .tabbar{background:var(--liq-bg)!important;border-color:var(--liq-border)!important}
+.tabind{
+  position:absolute;top:4px;bottom:4px;left:4px;z-index:0;width:calc((100% - 8px)/5 + 4px);
+  border:1px solid var(--liq-pill-border);border-radius:999px;pointer-events:none;
+  background:var(--liq-pill-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(250%);backdrop-filter:blur(18px) saturate(250%);
+  box-shadow:var(--liq-pill-shadow);
+  transform:translate3d(0,0,0);will-change:transform,width;
+  transition:transform .42s cubic-bezier(.22,1.36,.36,1),width .42s cubic-bezier(.22,1.36,.36,1);
+}
+.tabind::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(62% 72% at 18% 16%,rgba(255,255,255,.34),transparent 60%),
+    linear-gradient(112deg,transparent 22%,rgba(255,255,255,.10) 36%,transparent 56%);
+  mix-blend-mode:screen;opacity:.85;
+}
+.tabind::after{
+  content:"";position:absolute;left:11%;right:11%;bottom:1px;height:9px;border-radius:50%;
+  background:linear-gradient(90deg,transparent,rgba(0,122,255,.22),transparent);filter:blur(6px);
+}
+html[data-theme="dark"] .tabind::after{background:linear-gradient(90deg,transparent,rgba(88,132,255,.32),transparent)}
+.tab{
+  position:relative;z-index:1;flex:1;min-width:0;padding:0;gap:2px;
+  background:none!important;border-radius:999px;color:var(--liq-label)!important;
+  font-size:10.5px;font-weight:500;letter-spacing:.05px;
+  text-shadow:0 1px 3px rgba(0,0,0,.06);
+  touch-action:pan-y;
+}
+.tab svg{width:23px;height:23px}
+.tab.on{background:none!important;color:var(--liq-on)!important;font-weight:650}
+.tab.on svg{filter:drop-shadow(0 0 7px rgba(90,140,255,.24))}
+.tabbar.dragging .tab{transition:none!important}
+.tabbar.dragging .tabind{transition:none!important}
+.tabbar.dragging{cursor:grabbing}
+.tabbar.pressing .tabind{filter:brightness(1.06)}
+
+/* 右上角菜单：同一套玻璃 */
+.menu{
+  background:var(--liq-menu-bg)!important;
+  border:1px solid var(--liq-surface-border);
+  box-shadow:var(--liq-surface-shadow)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);
+}
+html[data-theme="dark"] .menu{background:var(--liq-menu-bg)!important;border-color:var(--liq-surface-border)!important}
+
+/* 说明弹窗：只给容器玻璃，正文保持可读 */
+.sheet .box{
+  position:relative;background:var(--liq-menu-bg)!important;
+  border:1px solid var(--liq-surface-border);
+  box-shadow:var(--liq-surface-shadow)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);
+}
+html[data-theme="dark"] .sheet .box{background:var(--liq-menu-bg)!important;border-color:var(--liq-surface-border)!important}
+
+/* 搜索框：轻玻璃，不牺牲输入可读性 */
+.searchbar{
+  background:var(--liq-search-bg)!important;
+  border:1px solid var(--liq-surface-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 14px rgba(0,0,0,.04);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+}
+html[data-theme="dark"] .searchbar{background:var(--liq-search-bg)!important;border-color:var(--liq-surface-border)!important}
+
+/* 获取按钮：保留原来的可读性，只补一层镜片边 */
+.get{border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 4px 12px rgba(0,0,0,.08)}
+
+/* 无障碍回退 */
+@media (prefers-reduced-transparency: reduce){
+  .tabbar,.menu,.sheet .box,.searchbar{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 10px 28px rgba(0,0,0,.12)!important}
+  .tabind{background:var(--sel)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+  .tab.on{color:var(--blue)!important}
+}
+@media (prefers-contrast: more){
+  .tabbar,.menu,.sheet .box,.searchbar{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 1px var(--ink)!important}
+  .tabind{background:var(--sel)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 1px var(--ink)!important}
+  .tab.on{color:var(--blue)!important}
+}
