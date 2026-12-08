@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/8 22:09:17
+// 应用数据文件 —— 由本地管理页写入 2026/12/8 22:10:11
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796738957407,
+    "rev": 1796739011487,
     "categories": [
       "影视",
       "游戏",
@@ -135,7 +135,7 @@ window.APP_DATA = {
     {
       "id": "amww4372u",
       "name": "GTAVI",
-      "version": "2.1.4",
+      "version": "2.1.5",
       "category": "游戏",
       "platform": "Windows",
       "size": "193.2G",
@@ -150,7 +150,7 @@ window.APP_DATA = {
       "addedAt": "2026-11-25T20:40",
       "color": "rgb(112,99,135)",
       "pinned": true,
-      "updatedAt": "2026-12-01T20:45"
+      "updatedAt": "2026-12-08T22:10"
     },
     {
       "id": "amw4xwyc8",
