@@ -1842,6 +1842,7 @@ function mvChips(all){
     if(!list[startIdx]){ pointerId = null; return; }
     startPos = list[startIdx].offsetLeft - 4;
     startW = list[startIdx].offsetWidth;
+    ind.style.width = startW + 'px';
     pressing = true;
     bar.classList.add('pressing');
     ind.style.transition = 'none';
@@ -1861,7 +1862,6 @@ function mvChips(all){
     if(!n) return;
     var p = positions();
     var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
-    ind.style.width = startW + 'px';
     ind.style.transform = 'translate3d(' + x + 'px,0,0)';
     var near = nearest(x);
     if(near !== idx()) highlight(near);
