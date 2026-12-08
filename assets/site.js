@@ -1357,7 +1357,7 @@ function mvChips(all){
       ghost = null; base = null; live = false; drag = false;
       if(!g) return;
       settling = true;
-      var done = false, watchdog = 0;
+      var done = false, watchdog = 0, restored = false;
 
       function cleanup(){
         if(done) return;
@@ -1367,11 +1367,23 @@ function mvChips(all){
         g.remove();
         document.documentElement.classList.remove('edge-swiping');
         if(b){ b.style.transition = ''; b.style.transform = ''; }
-        if(!commit){                                   // 取消：把详情页还原回来
+        if(!commit && !restored){                      // 取消：把详情页还原回来
           state.screen = prevScreen; state.detail = prevDetail;
           render();
           restoreScroll(prevScroll);
         }
+      }
+
+      if(!commit){
+        // 取消时不再让快照层往回滑（回滑会先把右边露出来）；原位淡出，底下直接还原详情
+        state.screen = prevScreen; state.detail = prevDetail;
+        render();
+        restoreScroll(prevScroll);
+        restored = true;
+        g.style.transition = 'opacity .12s linear';
+        requestAnimationFrame(function(){ g.style.opacity = '0'; });
+        setTimeout(cleanup, 140);
+        return;
       }
 
       if(reduced()){                                   // 减弱动态：交叉淡出，不滑动
