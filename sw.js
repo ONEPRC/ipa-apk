@@ -1,5 +1,5 @@
 /* RepoX Service Worker —— 网络优先，离线兜底 */
-const CACHE = 'repox-v8';
+const CACHE = 'repox-v9';
 const CORE = ['./index.html', './manifest.webmanifest', './data/apps.js', './assets/site.css', './assets/site.js'];
 
 self.addEventListener('install', (e) => {
