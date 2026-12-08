@@ -154,6 +154,13 @@ html[data-theme="dark"] .sheet .box{background:rgba(32,32,35,.62);color:#f5f5f7}
 .searchbar input{flex:1;border:0;background:none;outline:0;font-size:17px;color:var(--ink)}
 .searchbar input::placeholder{color:#a6aab2}
 .empty{color:var(--sub);font-size:15px;padding:26px 0;text-align:center}
+/* 今日无更新时撑满一屏并垂直居中，避免标题贴顶、下面一大片空，也避免短页面被向上拖出黑底 */
+.today-empty{
+  min-height:calc(100vh - 190px);
+  display:flex; align-items:center; justify-content:center;
+  padding:0 24px !important;
+  box-sizing:border-box;
+}
 
 /* 详情页 */
 .dtop{display:flex;gap:16px;padding:10px 0 18px}
@@ -1522,7 +1529,11 @@ html:not(.gate-lock):not(.booting) body{
   background-color: var(--bg) !important;
 }
 body{ min-height:100vh }
-html, body{ overflow-x:hidden; overscroll-behavior:none }
+html, body{ overflow-x:hidden; overflow-y:auto; overscroll-behavior:none }
+@media (min-width:900px){
+  /* 电脑端始终允许纵向滚动：页面再长也不能把 body 锁成一屏 */
+  html:not(.locked), html:not(.locked) body{ overflow-y:auto !important; height:auto !important; min-height:100% }
+}
 @media (min-width:481px){
   html:not(.gate-lock):not(.booting),
   html:not(.gate-lock):not(.booting) body{ background:#f2f2f4 !important }
@@ -1575,6 +1586,9 @@ html[data-page="movies"] .sect h3{color:var(--ink)}
 .mvempty.sub{padding:8px 0 0;font-size:13px}
 
 .mvhero{position:relative;margin:0 -18px;height:min(600px,70vh);min-height:430px;overflow:hidden;background:#000;border-radius:0}
+@media (max-width:600px){
+  .mvhero{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+}
 .mvtrack{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;
   scroll-snap-type:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 @media (pointer: coarse){
