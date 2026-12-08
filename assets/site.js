@@ -731,7 +731,7 @@ function mvChips(all){
   function renderHome(){
     if(state.tab === 'today' && !listFor('today').length){
       document.getElementById('stage').innerHTML =
-        '<div class="empty" style="padding:120px 0;text-align:center;color:var(--sub);font-size:15px">今日暂无更新</div>';
+        '<div class="empty today-empty">今日暂无更新</div>';
       var tbE = document.querySelector('.tabbar'); if(tbE) tbE.classList.add('ready');
       return;
     }
@@ -1481,8 +1481,8 @@ function mvChips(all){
     }, { passive: true });
   })();
 
-  /* iOS 顶部下拉时不要把整个 WebView 拖出原生底色（会露黑块，甚至触发重载） */
-  (function topPullGuard(){
+  /* 顶部下拉 / 底部上滑都不要把整个 WebView 拖出原生底色（会露黑块，甚至触发重载） */
+  (function overscrollGuard(){
     var sx = 0, sy = 0;
     document.addEventListener('touchstart', function(e){
       if(e.touches.length !== 1) return;
@@ -1492,12 +1492,29 @@ function mvChips(all){
       if(e.touches.length !== 1) return;
       var t = e.touches[0];
       var dy = t.clientY - sy, dx = Math.abs(t.clientX - sx);
-      if(dy < 12 || dx > dy * .7) return;                      // 横滑/斜滑交给边缘返回逻辑
-      if((window.pageYOffset || document.documentElement.scrollTop || 0) > 0) return;
+      if(Math.abs(dy) < 12 || dx > Math.abs(dy) * .7) return;   // 横滑交给边缘返回逻辑
+      var top = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var sh = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+      var atTop = top <= 0;
+      var atBottom = top + (window.innerHeight || document.documentElement.clientHeight || 0) >= sh - 1;
+      if(!((dy > 0 && atTop) || (dy < 0 && atBottom))) return;   // 只接管两端，正常滚动不拦
       var el = e.target;
       if(el && el.closest && el.closest('.sheet,.spnl,.mebox,.sbody,.hscroll,.shots,.mvtrack,.mvrow,.menu,.tabbar,[data-scroll]')) return;
-      if(e.cancelable){ e.preventDefault(); e.stopPropagation(); } // 顶部下拉不再走原生 bounce / 刷新
+      if(e.cancelable){ e.preventDefault(); e.stopPropagation(); } // 两端不再走原生 bounce / 刷新
     }, { passive: false, capture: true });
+  })();
+
+  /* 电脑端偶发 html.locked 残留会把整页锁成一屏；没有面板/密码门时自动解开 */
+  (function releaseStaleLock(){
+    function release(){
+      if(document.getElementById('gate2')) return;
+      if(document.querySelector('.sbg.on,.spnl.on,.mebox.on,.sheet.on')) return;
+      document.documentElement.classList.remove('locked');
+    }
+    setTimeout(release, 0);
+    window.addEventListener('pageshow', function(){ setTimeout(release, 0); });
+    window.addEventListener('resize', release);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) release(); });
   })();
 
   /* 给原生壳（iOS / Android）用：系统返回键 / 返回手势先问网页要不要自己消化 */
