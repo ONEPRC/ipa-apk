@@ -1777,12 +1777,9 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
   --liq-bg:linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.56) 34%,rgba(248,248,250,.66) 100%);
   --liq-border:rgba(255,255,255,.88);
   --liq-shadow:0 20px 48px rgba(0,0,0,.18),0 2px 7px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.86),inset 0 -1px 0 rgba(255,255,255,.38);
-  --liq-pill-bg:
-    radial-gradient(115% 145% at 18% 0%,rgba(255,255,255,.96),rgba(255,255,255,.46) 44%,rgba(255,255,255,.18) 100%),
-    radial-gradient(95% 110% at 82% 100%,rgba(0,122,255,.16),transparent 62%),
-    linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.26));
-  --liq-pill-border:rgba(255,255,255,.92);
-  --liq-pill-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(255,255,255,.42),0 8px 20px rgba(0,0,0,.12),0 0 0 1px rgba(255,255,255,.54);
+  --liq-pill-bg:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.58));
+  --liq-pill-border:rgba(255,255,255,.90);
+  --liq-pill-shadow:none;
   --liq-label:rgba(10,10,12,.58);
   --liq-on:#0066ff;
   --liq-menu-bg:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.58));
@@ -1794,12 +1791,9 @@ html[data-theme="dark"]{
   --liq-bg:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 30%,rgba(8,8,10,.28) 64%,rgba(8,8,10,.44));
   --liq-border:rgba(255,255,255,.24);
   --liq-shadow:0 20px 48px rgba(0,0,0,.55),0 2px 7px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.20);
-  --liq-pill-bg:
-    radial-gradient(115% 145% at 18% 0%,rgba(255,255,255,.38),transparent 46%),
-    radial-gradient(95% 110% at 82% 100%,rgba(62,112,255,.28),transparent 62%),
-    linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.055) 56%,rgba(8,8,10,.12));
-  --liq-pill-border:rgba(255,255,255,.32);
-  --liq-pill-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -14px 24px rgba(0,0,0,.18),0 10px 24px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.12),0 0 22px rgba(66,118,255,.14);
+  --liq-pill-bg:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));
+  --liq-pill-border:rgba(255,255,255,.30);
+  --liq-pill-shadow:none;
   --liq-label:rgba(255,255,255,.63);
   --liq-on:#9abfff;
   --liq-menu-bg:linear-gradient(180deg,rgba(255,255,255,.10),rgba(30,30,33,.42));
@@ -1827,21 +1821,17 @@ html[data-theme="dark"] .tabbar{background:var(--liq-bg)!important;border-color:
   position:absolute;top:4px;bottom:4px;left:4px;z-index:0;width:calc((100% - 8px)/5);
   border:1px solid var(--liq-pill-border);border-radius:999px;pointer-events:none;
   background:var(--liq-pill-bg);
-  -webkit-backdrop-filter:blur(18px) saturate(250%);backdrop-filter:blur(18px) saturate(250%);
-  box-shadow:var(--liq-pill-shadow);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none;
   transform:translate3d(0,0,0);will-change:transform,width;
-  transition:transform .42s cubic-bezier(.22,1.36,.36,1),width .42s cubic-bezier(.22,1.36,.36,1);
+  transition:transform .30s cubic-bezier(.2,1,.3,1),width .30s cubic-bezier(.2,1,.3,1);
 }
 .tabind::before{
   content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(62% 72% at 18% 16%,rgba(255,255,255,.34),transparent 60%),
-    linear-gradient(112deg,transparent 22%,rgba(255,255,255,.10) 36%,transparent 56%);
-  mix-blend-mode:screen;opacity:.85;
+  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.04) 48%,transparent);
+  mix-blend-mode:screen;opacity:.65;
 }
-.tabind::after{
-  content:"";position:absolute;left:11%;right:11%;bottom:1px;height:9px;border-radius:50%;
-  background:linear-gradient(90deg,transparent,rgba(0,122,255,.22),transparent);filter:blur(6px);
-}
+.tabind::after{display:none}
 html[data-theme="dark"] .tabind::after{background:linear-gradient(90deg,transparent,rgba(88,132,255,.32),transparent)}
 .tab{
   position:relative;z-index:1;flex:1;min-width:0;padding:0;gap:2px;
