@@ -1473,6 +1473,8 @@ html[data-theme="dark"] .gate2 .k.empty:focus{
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
   will-change:transform;
 }
+/* 空闲态绝不留快照层：任何没被清掉的 .pageghost 都可能是右侧那一条露出上一页的竖道 */
+html:not(.edge-swiping) .pageghost{display:none !important}
 /* 滑动期间克隆层里一律不吃实时模糊：backdrop-filter 在 iOS 上会随位移每帧重新采样，
    这是跟手发涩、甚至卡在半路的元凶；动画/过渡也一并关掉，避免克隆体自己重放 */
 .pageghost *,
