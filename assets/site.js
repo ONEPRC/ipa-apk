@@ -1411,6 +1411,12 @@ function mvChips(all){
         g.style.transform = 'translate3d(' + target + 'px,0,0)';
         cleanup();
       }, 520);
+      // 二级兜底：动画/回调被系统吞掉时，700ms 后仍要把快照层清干净
+      setTimeout(function(){
+        if(live) return;
+        document.querySelectorAll('.pageghost').forEach(function(n){ n.remove(); });
+        if(!settling) document.documentElement.classList.remove('edge-swiping');
+      }, 700);
     }
 
     function abort(){                                  // 手势被系统/切后台打断时兜底清场
@@ -1467,6 +1473,24 @@ function mvChips(all){
       drag = false;
       if(live) finish(false);
     }, { passive: true });
+  })();
+
+  /* iOS 顶部下拉时不要把整个 WebView 拖出原生底色（会露黑块，甚至触发重载） */
+  (function topPullGuard(){
+    var sx = 0, sy = 0;
+    document.addEventListener('touchstart', function(e){
+      if(e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e){
+      if(e.touches.length !== 1) return;
+      var t = e.touches[0];
+      var dy = t.clientY - sy, dx = Math.abs(t.clientX - sx);
+      if(dy < 12 || dx > dy * .7) return;                      // 横滑/斜滑交给边缘返回逻辑
+      if((window.pageYOffset || document.documentElement.scrollTop || 0) > 0) return;
+      if(e.target.closest('.sheet,.spnl,.mebox,.sbody,.hscroll,.shots,.mvtrack,.mvrow,.menu,.tabbar,[data-scroll]')) return;
+      if(e.cancelable) e.preventDefault();                    // 顶部下拉不再走原生 bounce / 刷新
+    }, { passive: false });
   })();
 
   /* 给原生壳（iOS / Android）用：系统返回键 / 返回手势先问网页要不要自己消化 */
