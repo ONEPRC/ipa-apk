@@ -1765,39 +1765,116 @@ function mvChips(all){
   };
 })();
 
-/* ===== 底栏：长按左右滑动切换 ===== */
+/* ===== 底栏：液态镜片拖动 + 点击 ===== */
 (function tabbarSwipe(){
   var bar = document.querySelector('.tabbar');
   if(!bar) return;
-  var startX = 0, startIdx = 0, dragging = false, timer = null;
-  var tabs = function(){ return Array.prototype.slice.call(bar.querySelectorAll('.tab')); };
+  var ind = bar.querySelector('.tabind');
+  if(!ind){
+    ind = document.createElement('span');
+    ind.className = 'tabind';
+    ind.setAttribute('aria-hidden', 'true');
+    bar.insertBefore(ind, bar.firstChild);
+  }
+  function tabs(){ return Array.prototype.slice.call(bar.querySelectorAll('.tab')); }
+  function idx(){ return Math.max(0, tabs().findIndex(function(t){ return t.classList.contains('on'); })); }
+  var dragging = false, pressing = false, settling = false, startX = 0, startIdx = 0, pointerId = null, suppressClick = false;
 
-  function idx(){ return tabs().findIndex(function(t){ return t.classList.contains('on'); }); }
-  function pick(i){
-    var list = tabs();
-    i = Math.max(0, Math.min(list.length - 1, i));
-    if(list[i]) list[i].click();
+  function layout(){
+    if(dragging || settling) return;
+    var list = tabs(), n = list.length, w = bar.clientWidth;
+    if(!n || w <= 0) return;
+    var step = (w - 8) / n;
+    ind.style.width = (step + 4) + 'px';
+    ind.style.transform = 'translate3d(' + (idx() * step) + 'px,0,0)';
+  }
+
+  function endPointer(){
+    pointerId = null;
+    pressing = false;
+    dragging = false;
+    bar.classList.remove('pressing', 'dragging');
+    ind.style.transition = '';
   }
 
   bar.addEventListener('pointerdown', function(e){
-    if(e.pointerType === 'mouse') return;
-    startX = e.clientX; startIdx = idx();
-    timer = setTimeout(function(){ dragging = true; }, 260);   // 长按 260ms 才进入滑动
-  });
-  bar.addEventListener('pointermove', function(e){
-    if(!dragging) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startIdx = idx();
+    pressing = true;
+    bar.classList.add('pressing');
+    ind.style.transition = 'none';
+  }, {passive:true});
+
+  window.addEventListener('pointermove', function(e){
+    if(pointerId === null || e.pointerId !== pointerId) return;
     var dx = e.clientX - startX;
-    var step = bar.clientWidth / tabs().length;
-    var move = Math.round(dx / step);
-    if(move !== 0){
-      pick(startIdx - move * -1);
-      startIdx = idx(); startX = e.clientX;
+    if(!dragging && Math.abs(dx) > 7){
+      dragging = true;
+      bar.classList.add('dragging');
     }
+    if(!dragging) return;
+    var list = tabs(), n = list.length;
+    if(!n) return;
+    var step = (bar.clientWidth - 8) / n;
+    var x = Math.max(4, Math.min(4 + step * (n - 1), 4 + startIdx * step + dx));
+    var stretch = Math.min(1.035, 1 + Math.abs(dx) / 1200);
+    ind.style.transform = 'translate3d(' + x + 'px,0,0) scaleX(' + stretch + ')';
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+
+  function finish(e){
+    if(pointerId === null || (e.pointerId !== undefined && e.pointerId !== pointerId)) return;
+    var dx = (e.clientX || 0) - startX;
+    var moved = dragging;
+    var list = tabs(), n = list.length;
+    var target = startIdx;
+    if(moved && n){
+      var step = (bar.clientWidth - 8) / n;
+      target = Math.max(0, Math.min(n - 1, Math.round(startIdx + dx / step)));
+    }
+    settling = moved;
+    endPointer();
+    if(!moved){ layout(); return; }
+
+    // 先把镜片落到目标位置，再触发页面切换；避免松手时先闪回原位。
+    if(n){
+      var step2 = (bar.clientWidth - 8) / n;
+      ind.style.width = (step2 + 4) + 'px';
+      ind.style.transform = 'translate3d(' + (target * step2) + 'px,0,0)';
+    }
+    suppressClick = true;
+    setTimeout(function(){
+      suppressClick = false;
+      settling = false;
+      if(target !== startIdx && list[target]) list[target].click();
+      else layout();
+    }, 0);
+    setTimeout(function(){ suppressClick = false; }, 350);
+  }
+
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', function(e){
+    if(pointerId === null) return;
+    settling = false;
+    endPointer();
+    layout();
   });
-  function end(){ clearTimeout(timer); dragging = false; }
-  bar.addEventListener('pointerup', end);
-  bar.addEventListener('pointercancel', end);
-  bar.addEventListener('pointerleave', end);
+
+  bar.addEventListener('click', function(e){
+    if(suppressClick){ e.preventDefault(); e.stopPropagation(); return; }
+  }, true);
+  bar.addEventListener('click', function(e){
+    if(e.target.closest('.tab')) setTimeout(layout, 0);
+  });
+
+  window.addEventListener('resize', layout, {passive:true});
+  if(window.MutationObserver){
+    new MutationObserver(function(){ if(!dragging && !pressing) layout(); })
+      .observe(bar, {subtree:true, attributes:true, attributeFilter:['class']});
+  }
+  layout();
 })();
 
 /* ================= 右上角 logo → 账户抽屉 ================= */
