@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+try{
+  var t = sessionStorage.getItem('appindex.theme');
+  var dark = (t === 'dark') || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if(dark) document.documentElement.dataset.theme = 'dark';
+}catch(e){}
+</script>
 <style>
 /* 首帧铺和启动图同一套渐变：还没画出密码门之前，屏幕也绝不会是白的或露出页头横线 */
 html.booting, html.booting body{background:linear-gradient(180deg,#ffffff 0%,#f3f5f8 46%,#e7eaf0 100%)}
+html.booting[data-theme="dark"], html.booting[data-theme="dark"] body{background:linear-gradient(180deg,#05070b 0%,#0b0f15 46%,#13181f 100%)}
 html.booting body > *{visibility:hidden}
-@media (prefers-color-scheme: dark){
-  html.booting, html.booting body{background:linear-gradient(180deg,#05070b 0%,#0b0f15 46%,#13181f 100%)}
-}
 </style>
 <meta name="theme-color" content="#ffffff">
 <title>RepoX</title>
-<link rel="stylesheet" href="assets/site.css?v=1ac6216b">
+<link rel="stylesheet" href="assets/site.css?v=02a70507">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -84,7 +89,7 @@ html.booting body > *{visibility:hidden}
 <script src="../data/apps.js?v=5d3739d0"></script>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="data/apps.js"></script>
-<script src="assets/site.js?v=35e102d0"></script>
+<script src="assets/site.js?v=75ade205"></script>
 </body>
 
 
