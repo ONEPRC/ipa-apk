@@ -1782,6 +1782,7 @@ function mvChips(all){
   function widths(){ return tabs().map(function(t){ return t.offsetWidth; }); }
   var dragging = false, pressing = false, settling = false, startX = 0, startIdx = 0, startPos = 0, startW = 0;
   var pointerId = null, suppressClick = false, lastX = 0;
+  var cachedTabs = null, cachedP = null, cachedW = null, hiIdx = -1;
 
   function moveTo(i){
     var list = tabs();
@@ -1792,12 +1793,13 @@ function mvChips(all){
 
   // 拖动时只改视觉高亮，不切页面；和 MetalTabbar 一样，松手才提交 selection。
   function highlight(i){
-    var list = tabs();
+    var list = cachedTabs || tabs();
     for(var k = 0; k < list.length; k++) list[k].classList.toggle('on', k === i);
+    hiIdx = i;
   }
 
-  function nearest(x){
-    var p = positions(), w = widths();
+  function nearest(x, p, w){
+    p = p || positions(); w = w || widths();
     var best = 0, bestDist = Infinity;
     for(var k = 0; k < p.length; k++){
       var d = Math.abs((p[k] + w[k] / 2) - (x + startW / 2));
@@ -1819,6 +1821,7 @@ function mvChips(all){
     dragging = false;
     bar.classList.remove('pressing', 'dragging');
     ind.style.transition = '';
+    cachedTabs = null; cachedP = null; cachedW = null;
   }
 
   function sync(){
@@ -1838,11 +1841,15 @@ function mvChips(all){
     pointerId = e.pointerId;
     startX = lastX = e.clientX;
     startIdx = idx();
-    var list = tabs();
+    cachedTabs = tabs();
+    var list = cachedTabs;
     if(!list[startIdx]){ pointerId = null; return; }
-    startPos = list[startIdx].offsetLeft - 4;
-    startW = list[startIdx].offsetWidth;
+    cachedP = positions();
+    cachedW = widths();
+    startPos = cachedP[startIdx];
+    startW = cachedW[startIdx];
     ind.style.width = startW + 'px';
+    hiIdx = startIdx;
     pressing = true;
     bar.classList.add('pressing');
     ind.style.transition = 'none';
@@ -1858,13 +1865,13 @@ function mvChips(all){
       bar.classList.add('dragging');
     }
     if(!dragging) return;
-    var list = tabs(), n = list.length;
+    var list = cachedTabs || tabs(), n = list.length;
     if(!n) return;
-    var p = positions();
+    var p = cachedP || positions();
     var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
     ind.style.transform = 'translate3d(' + x + 'px,0,0)';
-    var near = nearest(x);
-    if(near !== idx()) highlight(near);
+    var near = nearest(x, p, cachedW);
+    if(near !== hiIdx) highlight(near);
     if(e.cancelable) e.preventDefault();
   }
 
@@ -1874,12 +1881,12 @@ function mvChips(all){
     var endX = (e && typeof e.clientX === 'number' && e.clientX !== 0) ? e.clientX : lastX;
     var dx = endX - startX;
     var moved = dragging;
-    var list = tabs(), n = list.length;
+    var list = cachedTabs || tabs(), n = list.length;
     var target = startIdx;
     if(moved && n){
-      var p = positions();
+      var p = cachedP || positions();
       var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
-      target = nearest(x);
+      target = nearest(x, p, cachedW);
     }
     if(moved) highlight(target);
     clearPointer();
