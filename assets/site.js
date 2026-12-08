@@ -1488,7 +1488,8 @@ function mvChips(all){
       var dy = t.clientY - sy, dx = Math.abs(t.clientX - sx);
       if(dy < 12 || dx > dy * .7) return;                      // 横滑/斜滑交给边缘返回逻辑
       if((window.pageYOffset || document.documentElement.scrollTop || 0) > 0) return;
-      if(e.target.closest('.sheet,.spnl,.mebox,.sbody,.hscroll,.shots,.mvtrack,.mvrow,.menu,.tabbar,[data-scroll]')) return;
+      var el = e.target;
+      if(el && el.closest && el.closest('.sheet,.spnl,.mebox,.sbody,.hscroll,.shots,.mvtrack,.mvrow,.menu,.tabbar,[data-scroll]')) return;
       if(e.cancelable){ e.preventDefault(); e.stopPropagation(); } // 顶部下拉不再走原生 bounce / 刷新
     }, { passive: false, capture: true });
   })();
