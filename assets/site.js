@@ -1790,6 +1790,22 @@ function mvChips(all){
     ind.style.transform = 'translate3d(' + (list[i].offsetLeft - 4) + 'px,0,0)';
   }
 
+  // 拖动时只改视觉高亮，不切页面；和 MetalTabbar 一样，松手才提交 selection。
+  function highlight(i){
+    var list = tabs();
+    for(var k = 0; k < list.length; k++) list[k].classList.toggle('on', k === i);
+  }
+
+  function nearest(x){
+    var p = positions(), w = widths();
+    var best = 0, bestDist = Infinity;
+    for(var k = 0; k < p.length; k++){
+      var d = Math.abs((p[k] + w[k] / 2) - (x + startW / 2));
+      if(d < bestDist){ bestDist = d; best = k; }
+    }
+    return best;
+  }
+
   function layout(){
     if(dragging) return;
     var list = tabs();
@@ -1847,6 +1863,8 @@ function mvChips(all){
     var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
     ind.style.width = startW + 'px';
     ind.style.transform = 'translate3d(' + x + 'px,0,0)';
+    var near = nearest(x);
+    if(near !== idx()) highlight(near);
     if(e.cancelable) e.preventDefault();
   }
 
@@ -1859,15 +1877,11 @@ function mvChips(all){
     var list = tabs(), n = list.length;
     var target = startIdx;
     if(moved && n){
-      var p = positions(), w = widths();
+      var p = positions();
       var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
-      var best = startIdx, bestDist = Infinity;
-      for(var k = 0; k < n; k++){
-        var d = Math.abs((p[k] + w[k] / 2) - (x + startW / 2));
-        if(d < bestDist){ bestDist = d; best = k; }
-      }
-      target = best;
+      target = nearest(x);
     }
+    if(moved) highlight(target);
     clearPointer();
     if(!moved){ layout(); return; }
 
@@ -1887,6 +1901,7 @@ function mvChips(all){
   function cancel(){
     if(pointerId === null) return;
     settling = false;
+    highlight(startIdx);
     clearPointer();
     layout();
   }
