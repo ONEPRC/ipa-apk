@@ -1538,6 +1538,11 @@ html, body{ overflow-x:hidden; overflow-y:auto; overscroll-behavior:none }
   /* 电脑端始终允许纵向滚动：页面再长也不能把 body 锁成一屏 */
   html:not(.locked), html:not(.locked) body{ overflow-y:auto !important; height:auto !important; min-height:100% }
 }
+/* 窄窗口但仍是鼠标/触控板：不能因为宽度不到 900 就退回被 overscroll-behavior 吃掉滚轮 */
+@media (hover:hover) and (pointer:fine){
+  html, body, .app{ overscroll-behavior:auto }
+  html:not(.locked), html:not(.locked) body{ overflow-y:auto !important; height:auto !important; min-height:100% }
+}
 @media (min-width:481px){
   html:not(.gate-lock):not(.booting),
   html:not(.gate-lock):not(.booting) body{ background:#f2f2f4 !important }
