@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/9 21:09:01
+// 应用数据文件 —— 由本地管理页写入 2026/12/9 21:11:35
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796821741291,
+    "rev": 1796821895861,
     "categories": [
       "影视",
       "游戏",
@@ -38,7 +38,7 @@ window.APP_DATA = {
       "category": "影视",
       "platform": "",
       "size": "43G",
-      "icon": "assets/星际穿越-20261209130718.png",
+      "icon": "assets/星际穿越-20261209131132.png",
       "iconText": "",
       "url": "https://pan.quark.cn/s/e64996bfaaa7",
       "pwd": "",
@@ -49,9 +49,9 @@ window.APP_DATA = {
       "backdrop": "assets/shot-20261209130740.webp",
       "date": "2026-12-09",
       "addedAt": "2026-12-09T21:04",
-      "updatedAt": "2026-12-09T21:07",
-      "color": "rgb(34,44,44)",
-      "pinned": true
+      "pinned": true,
+      "updatedAt": "2026-12-09T21:11",
+      "color": "rgb(23,29,29)"
     },
     {
       "id": "amxg3kexc",
