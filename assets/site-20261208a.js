@@ -259,7 +259,7 @@
   window.fp = fixPath;
   window.__RENDER = function(){ try{ render(); }catch(e){} };
   function iconHTML(a){
-    if(a.icon) return '<img src="' + fixPath(a.icon) + '" alt="">';
+    if(a.icon) return '<img loading="lazy" decoding="async" src="' + fixPath(a.icon) + '" alt="">';
     return '<span>' + (a.iconText || a.name || '?').slice(0,2) + '</span>';
   }
   function bgLayer(a){
@@ -275,6 +275,7 @@
   }
 
   function color(a){
+    if(a.color) return a.color;            /* 后台已存主色，直接使用，避免为取色再加载整批图标 */
     var ic = colorFromIcon(a);
     if(ic) return ic;
     var c = COLOR[catOf(a)];
@@ -291,7 +292,7 @@
   function fixPath(u){ if(!u) return ''; if(/^https?:|^data:/.test(u)) return u; return u.replace(/^\/+/, ''); }
   window.fp = fixPath;
   function iconHTML(a){
-    if(a.icon) return '<img src="' + fixPath(a.icon) + '" alt="">';
+    if(a.icon) return '<img loading="lazy" decoding="async" src="' + fixPath(a.icon) + '" alt="">';
     return '<span>' + (a.iconText || a.name || '?').slice(0,2) + '</span>';
   }
   
@@ -383,8 +384,8 @@
     });
   }
   function promoIcon(a){
-    if(a.icon) return '<img src="' + fixPath(a.icon) + '" alt="">';
-    if(a.shots && a.shots.length) return '<img src="' + fixPath(a.shots[0]) + '" alt="">';
+    if(a.icon) return '<img loading="eager" decoding="async" src="' + fixPath(a.icon) + '" alt="">';
+    if(a.shots && a.shots.length) return '<img loading="eager" decoding="async" src="' + fixPath(a.shots[0]) + '" alt="">';
     return '<span>' + promoEsc(a.iconText || a.name || '?').slice(0, 2) + '</span>';
   }
   function promoEyebrow(a){
@@ -627,7 +628,7 @@ window.__DL = { updates: dlUpdates, set: dlSet, get: dlGet, state: dlState, labe
   }
   function mvHeroPic(a){
     var bd = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '');
-    if(bd) return '<img class="mvpic" src="' + fixPath(bd) + '" alt="" draggable="false">';
+    if(bd) return '<img class="mvpic" loading="eager" decoding="async" fetchpriority="high" src="' + fixPath(bd) + '" alt="" draggable="false">';
     if(a.icon) return '<div class="mvbg" style="background-image:url(\'' + fixPath(a.icon) + '\')"></div><div class="mvblur"></div>';
     return '<div class="mvno" style="background:linear-gradient(155deg,' + color(a) + ' 0%,#131317 78%)"></div><div class="mvblur"></div>';
   }
@@ -677,7 +678,7 @@ function mvChips(all){
     var img = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '') || a.poster || a.icon;
     var g = mvGenre(a);
     return '<div class="mvcard" data-open="' + a.id + '"><div class="p">' +
-      (img ? '<img src="' + fixPath(img) + '" alt="" draggable="false">'
+      (img ? '<img loading="lazy" decoding="async" src="' + fixPath(img) + '" alt="" draggable="false">'
            : '<div class="ph" style="background:' + color(a) + '">' + ((a.iconText || a.name || '?').slice(0, 2)) + '</div>') +
       '</div><b>' + a.name + '</b>' + (g ? '<span class="mvgl">' + g + '</span>' : '') + '</div>';
   }
@@ -999,7 +1000,7 @@ function mvChips(all){
     var cat = catOf(a);
     stage.innerHTML =
       '<div class="dtop">' +
-        '<div class="iconbox">' + (a.icon ? '<img src="' + fp(a.icon) + '" alt="">' : (a.iconText || a.name).slice(0,2)) + '</div>' +
+        '<div class="iconbox">' + (a.icon ? '<img loading="eager" decoding="async" src="' + fp(a.icon) + '" alt="">' : (a.iconText || a.name).slice(0,2)) + '</div>' +
         '<div style="flex:1;min-width:0">' +
           '<h2>' + a.name + '</h2>' +
           '<p class="dline">' + (a.note || '') + '</p>' +
@@ -1015,10 +1016,10 @@ function mvChips(all){
         '<div><em>大小</em><b>' + sizeNum(a.size) + '</b><small>' + sizeUnit(a.size) + '</small></div>' +
       '</div>' +
       (a.shots && a.shots.length
-        ? '<div class="shots' + (a.shots.length === 1 ? ' single' : '') + '">' + a.shots.map(function(sh){
+        ? '<div class="shots' + (a.shots.length === 1 ? ' single' : '') + '">' + a.shots.map(function(sh, si){
             return '<div class="shotitem">' +
               '<div class="shotbg" style="background-image:url(' + fixPath(sh) + ')"></div>' +
-              '<img src="' + fixPath(sh) + '" alt="" draggable="false" onerror="window.__shotFail&&window.__shotFail(this)">' +
+              '<img loading="' + (si === 0 ? 'eager' : 'lazy') + '" decoding="async" src="' + fixPath(sh) + '" alt="" draggable="false" onerror="window.__shotFail&&window.__shotFail(this)">' +
             '</div>';
           }).join('') + '</div>'
         : '<div class="dshot">' + bgLayer(a) +
@@ -1091,6 +1092,20 @@ function mvChips(all){
     });
   }
 
+  function tuneImages(){
+    try{
+      document.querySelectorAll('img').forEach(function(img){
+        if(!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
+        if(img.closest('.promo,.mvhero,.head,.dtop')){
+          if(!img.getAttribute('loading')) img.setAttribute('loading', 'eager');
+        }else if(!img.getAttribute('loading')){
+          img.setAttribute('loading', 'lazy');
+        }
+        if(img.closest('.mvhero,.promo')) img.setAttribute('fetchpriority', 'high');
+      });
+    }catch(e){}
+  }
+
   function render(){
     document.documentElement.dataset.page = (state.tab === 'movies' && state.screen === 'home') ? 'movies' : '';
     renderHead();
@@ -1114,6 +1129,7 @@ function mvChips(all){
     var hd = document.querySelector('.headdiv');
     if(hd) hd.style.display = (state.screen === 'home') ? '' : 'none';
     if(state.screen === 'home' && (state.tab === 'games' || state.tab === 'apps' || state.tab === 'movies')) setTimeout(fitCards, 0);
+    try{ tuneImages(); }catch(e){}
     try{ if(window.paintBadge) window.paintBadge(); }catch(e){}
     try{ if(window.clearLockIfIdle) window.clearLockIfIdle(); }catch(e){}
   }
@@ -1583,7 +1599,12 @@ function mvChips(all){
     return false;
   };
 
-  render();
+  /* 首屏：有密码且未解锁时先不渲染整页，让启动图/密码界面尽快出来；解锁后再由 __RENDER 补齐 */
+  var bootSite = (window.APP_DATA && window.APP_DATA.site) || {};
+  var bootHash = bootSite.passwordHash || '';
+  var bootUnlocked = true;
+  try{ bootUnlocked = !bootHash || sessionStorage.getItem('appindex.unlocked') === bootHash; }catch(e){ bootUnlocked = !bootHash; }
+  if(bootUnlocked) render();
 })();
 
   /* ================= 公共：toast / 复制 / 公告 / 密码门 ================= */
@@ -1752,7 +1773,7 @@ function mvChips(all){
       try{ sessionStorage.setItem(KEY, hashes); localStorage.removeItem('appindex.pwlock'); }catch(e){}
       wrap.remove();
       document.documentElement.classList.remove('gate-lock');
-      try{ render(); }catch(e){}
+      try{ if(window.__RENDER) window.__RENDER(); }catch(e){}
     } else {
       var st = lockGet();
       st.fails = (Number(st.fails) || 0) + 1;
