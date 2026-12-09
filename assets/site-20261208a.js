@@ -412,9 +412,10 @@
     var pos = '30% center';
     if(!art && shot){ art = shot; pos = 'center top'; }
     var badge = String(a.badge || '').trim();
-    var genre = a.genre || a.note || catOf(a);
+    // 非影视卡不要用简介兜底成“类型”，否则 Coda 这类没有 genre 的 App
+    // 会把 note 当成 genre，下面再把 note 当成重复内容隐藏，简介就永远不显示。
     var sub = String(a.note || '').trim();
-    if(sub === String(genre)) sub = '';
+    if(cat === '影视' && sub === String(a.genre || a.note || '')) sub = '';
     return '<div class="promo" data-open="' + a.id + '">' +
       (art
         ? '<div class="pbg" style="background-image:url(\'' + fixPath(art) + '\');background-position:' + pos + '"></div>'
