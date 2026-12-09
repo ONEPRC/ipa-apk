@@ -1,11 +1,11 @@
 /* RepoX Service Worker —— 静态资源/图片缓存优先，数据与入口后台更新 */
-const CACHE = 'repox-v31';
+const CACHE = 'repox-v32';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
   './data/apps.js?v=20261209d4',
   './assets/site-20261208b.css?v=20261209d3',
-  './assets/site-20261208a.js?v=20261209d4',
+  './assets/site-20261208a.js?v=20261209d5',
   './assets/icon-32.png',
   './assets/icon-180.png'
 ];
