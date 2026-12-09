@@ -39,7 +39,7 @@
       else if(mq.addListener) mq.addListener(onChange);
     } catch(e){}
   })();
-  var LOGO = 'assets/icon-32.png';
+  var LOGO = 'assets/icon-180.png';
   var DATA = window.APP_DATA || { apps: [] };
   var BUILD_ID = '20261124-1335';
   try{ if(DATA.site && DATA.site.title) document.title = DATA.site.title; }catch(e){}
