@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:27:49
+// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:46:03
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796819269490,
+    "rev": 1796820363604,
     "categories": [
       "影视",
       "游戏",
@@ -46,13 +46,14 @@ window.APP_DATA = {
       "note": "4K内嵌中字",
       "badge": "高分推荐",
       "genre": "电影",
+      "backdrop": "assets/shot-20261209124602.webp",
       "shots": [
         "assets/shot-20261209122349.jpg"
       ],
       "date": "2026-12-09",
       "addedAt": "2026-12-09T20:21",
       "color": "rgb(126,161,177)",
-      "updatedAt": "2026-12-09T20:27"
+      "updatedAt": "2026-12-09T20:46"
     },
     {
       "id": "amxg2w5no",
