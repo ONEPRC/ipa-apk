@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:02:25
+// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:05:32
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796817745973,
+    "rev": 1796817932520,
     "categories": [
       "影视",
       "游戏",
@@ -298,11 +298,10 @@ window.APP_DATA = {
       "description": "✅解锁会员",
       "note": "解锁VIP",
       "date": "2026-11-18",
-      "expireAt": "2026-11-25",
+      "expireAt": "2026-12-10",
       "addedAt": "2026-11-18T23:57",
-      "updatedAt": "2026-11-24T20:57",
-      "offline": true,
-      "color": "rgb(209,70,10)"
+      "color": "rgb(209,69,10)",
+      "updatedAt": "2026-12-09T20:05"
     },
     {
       "id": "amwm9r6um",
