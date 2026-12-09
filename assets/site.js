@@ -1765,183 +1765,39 @@ function mvChips(all){
   };
 })();
 
-/* ===== 底栏：液态镜片拖动 + 点击 ===== */
+/* ===== 底栏：长按左右滑动切换 ===== */
 (function tabbarSwipe(){
   var bar = document.querySelector('.tabbar');
   if(!bar) return;
-  var ind = bar.querySelector('.tabind');
-  if(!ind){
-    ind = document.createElement('span');
-    ind.className = 'tabind';
-    ind.setAttribute('aria-hidden', 'true');
-    bar.insertBefore(ind, bar.firstChild);
-  }
-  function tabs(){ return Array.prototype.slice.call(bar.querySelectorAll('.tab')); }
-  function idx(){ return Math.max(0, tabs().findIndex(function(t){ return t.classList.contains('on'); })); }
-  function positions(){ return tabs().map(function(t){ return t.offsetLeft - 4; }); }
-  function widths(){ return tabs().map(function(t){ return t.offsetWidth; }); }
-  var dragging = false, pressing = false, settling = false, startX = 0, startIdx = 0, startPos = 0, startW = 0;
-  var pointerId = null, suppressClick = false, lastX = 0;
-  var cachedTabs = null, cachedP = null, cachedW = null, hiIdx = -1;
+  var startX = 0, startIdx = 0, dragging = false, timer = null;
+  var tabs = function(){ return Array.prototype.slice.call(bar.querySelectorAll('.tab')); };
 
-  function moveTo(i){
+  function idx(){ return tabs().findIndex(function(t){ return t.classList.contains('on'); }); }
+  function pick(i){
     var list = tabs();
-    if(!list[i]) return;
-    ind.style.width = list[i].offsetWidth + 'px';
-    ind.style.transform = 'translate3d(' + (list[i].offsetLeft - 4) + 'px,0,0)';
-  }
-
-  // 拖动时只改视觉高亮，不切页面；和 MetalTabbar 一样，松手才提交 selection。
-  function highlight(i){
-    var list = cachedTabs || tabs();
-    for(var k = 0; k < list.length; k++) list[k].classList.toggle('on', k === i);
-    hiIdx = i;
-  }
-
-  function nearest(x, p, w){
-    p = p || positions(); w = w || widths();
-    var best = 0, bestDist = Infinity;
-    for(var k = 0; k < p.length; k++){
-      var d = Math.abs((p[k] + w[k] / 2) - (x + startW / 2));
-      if(d < bestDist){ bestDist = d; best = k; }
-    }
-    return best;
-  }
-
-  function layout(){
-    if(dragging) return;
-    var list = tabs();
-    if(!list.length) return;
-    moveTo(idx());
-  }
-
-  function clearPointer(){
-    pointerId = null;
-    pressing = false;
-    dragging = false;
-    bar.classList.remove('pressing', 'dragging');
-    ind.style.transition = '';
-    cachedTabs = null; cachedP = null; cachedW = null;
-  }
-
-  function sync(){
-    if(dragging) return;
-    settling = false;
-    pressing = false;
-    bar.classList.remove('pressing', 'dragging');
-    ind.style.transition = '';
-    layout();
+    i = Math.max(0, Math.min(list.length - 1, i));
+    if(list[i]) list[i].click();
   }
 
   bar.addEventListener('pointerdown', function(e){
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(e.isPrimary === false) return;
-    if(pointerId !== null) clearPointer();
-    settling = false;
-    pointerId = e.pointerId;
-    startX = lastX = e.clientX;
-    startIdx = idx();
-    cachedTabs = tabs();
-    var list = cachedTabs;
-    if(!list[startIdx]){ pointerId = null; return; }
-    cachedP = positions();
-    cachedW = widths();
-    startPos = cachedP[startIdx];
-    startW = cachedW[startIdx];
-    ind.style.width = startW + 'px';
-    hiIdx = startIdx;
-    pressing = true;
-    bar.classList.add('pressing');
-    ind.style.transition = 'none';
-  }, {passive:true});
-
-  function onMove(e){
-    if(pointerId === null || e.pointerId !== pointerId) return;
-    lastX = e.clientX;
-    var dx = e.clientX - startX;
-    if(!dragging && Math.abs(dx) > 7){
-      dragging = true;
-      settling = false;
-      bar.classList.add('dragging');
-    }
+    if(e.pointerType === 'mouse') return;
+    startX = e.clientX; startIdx = idx();
+    timer = setTimeout(function(){ dragging = true; }, 260);   // 长按 260ms 才进入滑动
+  });
+  bar.addEventListener('pointermove', function(e){
     if(!dragging) return;
-    var list = cachedTabs || tabs(), n = list.length;
-    if(!n) return;
-    var p = cachedP || positions();
-    var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
-    ind.style.transform = 'translate3d(' + x + 'px,0,0)';
-    var near = nearest(x, p, cachedW);
-    if(near !== hiIdx) highlight(near);
-    if(e.cancelable) e.preventDefault();
-  }
-
-  function finish(e){
-    if(pointerId === null) return;
-    if(e && e.pointerId !== undefined && e.pointerId !== pointerId) return;
-    var endX = (e && typeof e.clientX === 'number' && e.clientX !== 0) ? e.clientX : lastX;
-    var dx = endX - startX;
-    var moved = dragging;
-    var list = cachedTabs || tabs(), n = list.length;
-    var target = startIdx;
-    if(moved && n){
-      var p = cachedP || positions();
-      var x = Math.max(p[0], Math.min(p[n - 1], startPos + dx));
-      target = nearest(x, p, cachedW);
-    }
-    if(moved) highlight(target);
-    clearPointer();
-    if(!moved){ layout(); return; }
-
-    // 松手先精确落到目标 tab；页面切换后再同步一次，避免选中态和镜片错位。
-    settling = true;
-    moveTo(target);
-    suppressClick = true;
-    setTimeout(function(){
-      suppressClick = false;
-      settling = false;
-      if(target !== startIdx && list[target]) list[target].click();
-      else sync();
-    }, 0);
-    setTimeout(function(){ suppressClick = false; sync(); }, 380);
-  }
-
-  function cancel(){
-    if(pointerId === null) return;
-    settling = false;
-    highlight(startIdx);
-    clearPointer();
-    layout();
-  }
-
-  window.addEventListener('pointermove', onMove, {capture:true, passive:false});
-  window.addEventListener('pointerup', finish, true);
-  window.addEventListener('pointercancel', cancel, true);
-  window.addEventListener('touchend', function(e){
-    if(pointerId === null) return;
-    var t = e.changedTouches && e.changedTouches[0];
-    finish({pointerId:pointerId, clientX:t ? t.clientX : lastX});
-  }, {capture:true, passive:true});
-  window.addEventListener('touchcancel', cancel, true);
-  window.addEventListener('blur', cancel);
-
-  bar.addEventListener('click', function(e){
-    if(suppressClick){ e.preventDefault(); e.stopPropagation(); return; }
-  }, true);
-  bar.addEventListener('click', function(e){
-    if(e.target.closest('.tab')){
-      setTimeout(layout, 0);
-      setTimeout(sync, 260);
+    var dx = e.clientX - startX;
+    var step = bar.clientWidth / tabs().length;
+    var move = Math.round(dx / step);
+    if(move !== 0){
+      pick(startIdx - move * -1);
+      startIdx = idx(); startX = e.clientX;
     }
   });
-
-  window.addEventListener('resize', function(){ requestAnimationFrame(layout); }, {passive:true});
-  if(window.MutationObserver){
-    new MutationObserver(function(){ if(!dragging) layout(); })
-      .observe(bar, {subtree:true, attributes:true, attributeFilter:['class']});
-  }
-  requestAnimationFrame(layout);
-  setTimeout(layout, 150);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  function end(){ clearTimeout(timer); dragging = false; }
+  bar.addEventListener('pointerup', end);
+  bar.addEventListener('pointercancel', end);
+  bar.addEventListener('pointerleave', end);
 })();
 
 /* ================= 右上角 logo → 账户抽屉 ================= */
