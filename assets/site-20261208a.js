@@ -674,7 +674,7 @@ function mvChips(all){
     return '<button data-genre="' + v + '"' + (state.genre === v ? ' class="on"' : '') + '>' + g + '</button>';
   }).join('') + '</div>';
 }function mvPoster(a){
-    var img = a.poster || (a.shots && a.shots.length ? a.shots[0] : '') || a.backdrop || a.icon;
+    var img = a.backdrop || (a.shots && a.shots.length ? a.shots[0] : '') || a.poster || a.icon;
     var g = mvGenre(a);
     return '<div class="mvcard" data-open="' + a.id + '"><div class="p">' +
       (img ? '<img src="' + fixPath(img) + '" alt="" draggable="false">'
