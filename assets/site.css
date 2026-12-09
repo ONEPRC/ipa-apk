@@ -1530,6 +1530,10 @@ html:not(.gate-lock):not(.booting) body{
 }
 body{ min-height:100vh }
 html, body{ overflow-x:hidden; overflow-y:auto; overscroll-behavior:none }
+/* 桌面布局下恢复原生滚轮：根节点的 overscroll-behavior:none 会吃掉滚轮事件 */
+@media (min-width:900px){
+  html, body, .app{ overscroll-behavior:auto }
+}
 @media (min-width:900px){
   /* 电脑端始终允许纵向滚动：页面再长也不能把 body 锁成一屏 */
   html:not(.locked), html:not(.locked) body{ overflow-y:auto !important; height:auto !important; min-height:100% }
@@ -1755,6 +1759,13 @@ html[data-page="movies"][data-theme="dark"] .mvveil{background:linear-gradient(1
   .promo .ptitle{font-size:28px}
   .promo .pget{height:32px;min-width:72px;padding:0 12px;font-size:15px}
   .promo .pbadge{left:18px;top:18px}
+}
+/* 电脑端 Today 大卡跟着 980px 内容区铺满，不再只占中间 430px 两边留大白 */
+@media (min-width:900px){
+  .promo{max-width:none;width:100%;height:540px;margin:20px 0 24px;aspect-ratio:auto}
+  .promo .pcontent{left:36px;right:36px;bottom:30px}
+  .promo .ptitle{font-size:38px}
+  .promo .psub{font-size:17px}
 }
 @media (prefers-reduced-motion: reduce){
   .promo{transition:none !important}
