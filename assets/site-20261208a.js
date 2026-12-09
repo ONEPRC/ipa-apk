@@ -1771,9 +1771,9 @@ function mvChips(all){
   function check(){
     if(sha(val) === hashes){
       try{ sessionStorage.setItem(KEY, hashes); localStorage.removeItem('appindex.pwlock'); }catch(e){}
+      try{ if(window.__RENDER) window.__RENDER(); }catch(e){}
       wrap.remove();
       document.documentElement.classList.remove('gate-lock');
-      try{ if(window.__RENDER) window.__RENDER(); }catch(e){}
     } else {
       var st = lockGet();
       st.fails = (Number(st.fails) || 0) + 1;
