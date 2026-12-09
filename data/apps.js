@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/9 19:50:23
+// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:02:25
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -8,7 +8,7 @@ window.APP_DATA = {
     "h1": "找到应用，",
     "h1accent": "一键转存。",
     "note": "链接指向夸克网盘 · 请先转存再下载",
-    "updated": "2026-12-08",
+    "updated": "2026-12-09",
     "title": "RepoX",
     "accent": "#100f0f",
     "pageSize": 10,
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796817023568,
+    "rev": 1796817745973,
     "categories": [
       "影视",
       "游戏",
@@ -32,29 +32,22 @@ window.APP_DATA = {
   },
   "apps": [
     {
-      "id": "amxbus69k",
-      "name": "蜘蛛侠：崭新之日",
-      "version": "",
-      "category": "影视",
-      "platform": "",
-      "size": "86G",
-      "icon": "assets/icon-spiderman.webp",
+      "id": "amxg2w5no",
+      "name": "Coda",
+      "version": "0.1.5",
+      "category": "应用",
+      "platform": "iOS",
+      "size": "9.5MB",
+      "icon": "assets/Coda-20261209120113.png",
       "iconText": "",
-      "url": "",
+      "url": "https://pan.quark.cn/s/88ea0256b623",
       "pwd": "",
-      "description": "彼得·帕克（汤姆·霍兰德饰）自愿让全世界遗忘自己，转眼已是四年。失去挚友、挚爱与亲人的陪伴，他独自重返街头，以全职蜘蛛侠的身份坚守使命，守护整座城市。 　　然而，日益沉重的责任与无尽压力，意外引发了一场骇人的身体异变，直接威胁到蜘蛛侠的生命，迫使他向“绿巨人”班纳博士寻求帮助。与此同时，多方邪恶势力趁虚而入，纽约再度陷入危机。面对前所未有的强敌，蜘蛛侠能否绝境破局，完成破茧重生？",
-      "note": "彼得·帕克，破茧重生",
-      "badge": "新片上线",
-      "backdrop": "assets/spiderman-brandnewday.webp",
-      "genre": "电影",
-      "shots": [
-        "assets/spiderman-brandnewday.webp"
-      ],
-      "date": "2026-12-06",
-      "addedAt": "2026-12-06T21:04",
-      "color": "rgb(100,7,18)",
-      "pinned": true,
-      "updatedAt": "2026-12-07T20:20"
+      "description": "",
+      "note": "SwiftUI 音乐客户端",
+      "badge": "多平台聚合",
+      "date": "2026-12-09",
+      "addedAt": "2026-12-09T20:02",
+      "color": "rgb(1,85,192)"
     },
     {
       "id": "amx4pxpe9",
