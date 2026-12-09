@@ -1,4 +1,4 @@
-// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:05:32
+// 应用数据文件 —— 由本地管理页写入 2026/12/9 20:22:02
 // 结构：site 站点信息，apps 应用列表（数组顺序就是默认展示顺序）
 window.APP_DATA = {
   "site": {
@@ -18,7 +18,7 @@ window.APP_DATA = {
       "updated": "2026-12-01T20:46"
     },
     "icon": "assets/logo.png",
-    "rev": 1796817932520,
+    "rev": 1796818922642,
     "categories": [
       "影视",
       "游戏",
@@ -31,6 +31,29 @@ window.APP_DATA = {
     "version": "V1.7"
   },
   "apps": [
+    {
+      "id": "amxg3kexc",
+      "name": "蜘蛛侠：崭新之日",
+      "version": "",
+      "category": "影视",
+      "platform": "",
+      "size": "",
+      "icon": "assets/蜘蛛侠-崭新之日-20261209122021.png",
+      "iconText": "",
+      "url": "https://pan.quark.cn/s/58f03173462a",
+      "pwd": "",
+      "description": "",
+      "note": "4K内嵌中字",
+      "badge": "高分推荐",
+      "genre": "电影",
+      "shots": [
+        "assets/shot-20261209122105.webp"
+      ],
+      "date": "2026-12-09",
+      "addedAt": "2026-12-09T20:21",
+      "color": "rgb(126,161,177)",
+      "updatedAt": "2026-12-09T20:22"
+    },
     {
       "id": "amxg2w5no",
       "name": "Coda",
