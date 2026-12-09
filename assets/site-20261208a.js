@@ -1301,6 +1301,7 @@ function mvChips(all){
     var EDGE = 26;
     var drag = false, live = false, st = null, ghost = null, base = null, settling = false;
     var dx = 0, ww = 1, lastX = 0, lastT = 0, vx = 0;
+    var idleTimer = 0;
     var prevScreen = 'detail', prevDetail = null, prevScroll = 0;
 
     function blocked(){
@@ -1352,7 +1353,24 @@ function mvChips(all){
       try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
     }
 
+    function clearIdle(){
+      if(idleTimer){ clearTimeout(idleTimer); idleTimer = 0; }
+    }
+
+    // iOS 偶尔会把已经松手的 touchend/touchcancel 吞掉，快照层就会永远停在
+    // 「左边漏一条上一页」的半路。手指在动时不断续命；一旦 850ms 没有任何新位移，
+    // 就按当前位移把这次手势收尾，避免幽灵层卡死。
+    function armIdle(){
+      clearIdle();
+      idleTimer = setTimeout(function(){
+        idleTimer = 0;
+        if(!drag || !live || !ghost) return;
+        finish(dx > ww * 0.5);
+      }, 850);
+    }
+
     function finish(commit){
+        clearIdle();
         var g = ghost, b = base, from = dx, v0 = vx * 1000;   // px/s：接住松手瞬间的速度
       ghost = null; base = null; live = false; drag = false;
       if(!g) return;
@@ -1426,18 +1444,33 @@ function mvChips(all){
     }
 
     function abort(){                                  // 手势被系统/切后台打断时兜底清场
-        drag = false; live = false; settling = false;
+      clearIdle();
+      var hadGhost = !!ghost;
+      drag = false; live = false; settling = false;
       document.documentElement.classList.remove('edge-swiping');
       if(ghost){ ghost.remove(); ghost = null; }
       if(base){ base.style.transition = ''; base.style.transform = ''; base = null; }
+      // 切后台/被系统打断时，如果快照还在，底下已经渲染成上一页了；
+      // 直接把详情页恢复回来，不能把用户停在半路。
+      if(hadGhost && prevDetail && state.screen === 'home'){
+        state.screen = prevScreen; state.detail = prevDetail;
+        render();
+        restoreScroll(prevScroll);
+      }
     }
     window.addEventListener('blur', abort);
     document.addEventListener('visibilitychange', function(){ if(document.hidden) abort(); });
 
     document.addEventListener('touchstart', function(e){
-      if(drag || ghost || settling || blocked()) return;
+      if(ghost || settling){
+        if(ghost) finish(dx > ww * 0.5);   // 新一触摸先把上一次没收干净的快照收掉
+        return;
+      }
+      if(drag) return;
+      if(blocked()) return;
       var t = e.touches[0];
       if(!t || t.clientX > EDGE) return;
+      clearIdle();
       drag = true; live = false;
       prevScreen = state.screen; prevDetail = state.detail;
       prevScroll = window.pageYOffset || 0;
@@ -1460,10 +1493,15 @@ function mvChips(all){
       var now = Date.now();
       if(now - lastT > 10){ vx = (t.clientX - lastX) / (now - lastT); lastX = t.clientX; lastT = now; }
       follow(t.clientX - st.x);
+      armIdle();
     }, { passive: false });
 
     document.addEventListener('touchend', function(e){
-      if(!drag) return;
+      clearIdle();
+      if(!drag){
+        if(ghost && !settling) finish(false);   // 上一次手势没收干净，补一次
+        return;
+      }
       drag = false;
       if(!live) return;
       if(dx < 8){ finish(false); return; }
@@ -1475,10 +1513,25 @@ function mvChips(all){
     }, { passive: true });
 
     document.addEventListener('touchcancel', function(){
-      if(!drag) return;
+      clearIdle();
+      if(!drag){
+        if(ghost && !settling) finish(false);
+        return;
+      }
       drag = false;
-      if(live) finish(false);
+      if(live || ghost) finish(false);
     }, { passive: true });
+
+    // 兜底：系统把 document 上的 touchend/touchcancel 吞掉时，window 这一层再收一次
+    window.addEventListener('touchend', function(){
+      clearIdle();
+      if(ghost && !settling && !drag) finish(false);
+    }, { passive: true });
+    window.addEventListener('touchcancel', function(){
+      clearIdle();
+      if(ghost && !settling && !drag) finish(false);
+    }, { passive: true });
+    window.addEventListener('pageshow', function(){ if(ghost) abort(); });
   })();
 
   /* 顶部下拉 / 底部上滑都不要把整个 WebView 拖出原生底色（会露黑块，甚至触发重载） */
